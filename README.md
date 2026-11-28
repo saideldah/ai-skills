@@ -1,6 +1,6 @@
 # ai-skills
 
-A collection of skills that guide Claude Code through structured workflows. Startup Idea Discovery also works in Codex.
+A collection of reusable workflows for coding agents. Startup Idea Discovery supports Codex, Gemini CLI, Google Antigravity, and Claude Code.
 
 ## What are skills?
 
@@ -26,34 +26,52 @@ $skill-installer Install https://github.com/saideldah/ai-skills/tree/main/startu
 
 ### Install from a local checkout
 
-These commands work on macOS and Linux. Skip the clone if you already have the repository and open a terminal in the checkout instead. Keep the checkout in a permanent location because the skill links point to it.
+These commands work on macOS and Linux. Skip the clone if you already have the repository and open a terminal in the checkout instead. Run the setup block for each client you use from the repository root. Keep the checkout in place if you use a linked install.
 
 ```sh
 git clone https://github.com/saideldah/ai-skills.git
 cd ai-skills
 ```
 
-For Codex, run the following from the repository root. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+#### Codex and Gemini CLI
+
+One link makes the skill available to both clients. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills), [Gemini CLI skill locations](https://geminicli.com/docs/cli/skills/#discovery-tiers)
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
 ln -s "$(pwd -P)/startup-idea-discovery" "$HOME/.agents/skills/"
 ```
 
-For Claude Code, run the following from the repository root. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+#### Google Antigravity
+
+Copy the skill into the global skills directory used by the Antigravity App, IDE, and CLI. [Antigravity skill locations](https://antigravity.google/docs/skills#skills-by-surface)
+
+```sh
+mkdir -p "$HOME/.gemini/config/skills"
+cp -R startup-idea-discovery "$HOME/.gemini/config/skills/"
+```
+
+#### Claude Code
+
+Link the skill into Claude Code's personal skills directory. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
 
 ```sh
 mkdir -p "$HOME/.claude/skills"
 ln -s "$(pwd -P)/startup-idea-discovery" "$HOME/.claude/skills/"
 ```
 
-Each link points to the entire skill folder, including its references and templates. To update a linked install, run `git pull --ff-only` in the checkout while on `main`.
+Each setup includes the skill's references and templates. To update from the checkout, run `git pull --ff-only` while on `main`. Linked installs pick up the updated files. For Antigravity, rerun the copy command after pulling.
 
 ### Try the skill
 
-In Codex, type `$startup-idea-discovery` in the prompt and select **Startup Idea Discovery**. In Claude Code, type `/startup-idea-discovery`. If the skill is missing, restart your client and check that `SKILL.md` is inside `startup-idea-discovery` in your client's skills directory.
+- **Codex**. Type `$startup-idea-discovery` and select **Startup Idea Discovery**. Restart Codex if it does not appear.
+- **Gemini CLI**. Run `/skills list` to confirm the skill is available, or `/skills reload` if you just added it. Ask Gemini to use `startup-idea-discovery` and approve activation when prompted. [Gemini CLI skill management](https://geminicli.com/docs/cli/using-agent-skills/)
+- **Google Antigravity**. Type `/startup-idea-discovery` in the App or CLI. In the IDE, check the agent panel's Customizations menu and ask the agent to use `startup-idea-discovery`. [Antigravity skill usage](https://antigravity.google/docs/skills#skills-by-surface)
+- **Claude Code**. Type `/startup-idea-discovery`.
 
 Add a request such as `Help me identify the riskiest assumption in my business idea and design a low-cost test.`
+
+If the skill is missing, check that `startup-idea-discovery/SKILL.md` is directly inside the documented skills directory.
 
 ## Usage in Claude Code
 
