@@ -1,6 +1,6 @@
 # ai-skills
 
-A collection of Claude Code skills — structured workflow files that guide Claude through specific development tasks.
+A collection of skills that guide Claude Code through structured workflows. Startup Idea Discovery also works in Codex.
 
 ## What are skills?
 
@@ -14,15 +14,54 @@ Skills are markdown files that define step-by-step processes for Claude Code to 
 | [idea-stress-test](idea-stress-test/SKILL.md) | Stress-testing a plan or design ("grill me") |
 | [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding, comparing, or validating business ideas and assessing readiness for the next stage |
 
-## Usage
+## Install Startup Idea Discovery
 
-Skills are loaded by the [Superpowers](https://github.com/superpowers) harness for Claude Code. Once installed, Claude automatically invokes the relevant skill based on your request.
+### Codex quick install
 
-To invoke manually, use the `Skill` tool in Claude Code:
+Paste the following prompt into Codex. [Codex skill installer](https://learn.chatgpt.com/docs/build-skills#install-curated-skills-for-local-use)
 
+```text
+$skill-installer Install https://github.com/saideldah/ai-skills/tree/main/startup-idea-discovery
 ```
-/skill generate-prd
-/skill idea-stress-test
+
+### Install from a local checkout
+
+These commands work on macOS and Linux. Skip the clone if you already have the repository and open a terminal in the checkout instead. Keep the checkout in a permanent location because the skill links point to it.
+
+```sh
+git clone https://github.com/saideldah/ai-skills.git
+cd ai-skills
+```
+
+For Codex, run the following from the repository root. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+ln -s "$(pwd -P)/startup-idea-discovery" "$HOME/.agents/skills/"
+```
+
+For Claude Code, run the following from the repository root. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+ln -s "$(pwd -P)/startup-idea-discovery" "$HOME/.claude/skills/"
+```
+
+Each link points to the entire skill folder, including its references and templates. To update a linked install, run `git pull --ff-only` in the checkout while on `main`.
+
+### Try the skill
+
+In Codex, type `$startup-idea-discovery` in the prompt and select **Startup Idea Discovery**. In Claude Code, type `/startup-idea-discovery`. If the skill is missing, restart your client and check that `SKILL.md` is inside `startup-idea-discovery` in your client's skills directory.
+
+Add a request such as `Help me identify the riskiest assumption in my business idea and design a low-cost test.`
+
+## Usage in Claude Code
+
+Claude Code can select installed skills automatically when a request matches their descriptions. To invoke a skill directly, type its slash command.
+
+```text
+/generate-prd
+/idea-stress-test
 ```
 
 ## Adding a Skill
