@@ -83,7 +83,7 @@ Claude Code can select installed skills automatically when a request matches the
 ```markdown
 ---
 name: skill-name
-description: When Claude should trigger this skill
+description: When an agent should invoke this skill
 ---
 
 # Skill Title
@@ -91,4 +91,4 @@ description: When Claude should trigger this skill
 ...instructions...
 ```
 
-See [CLAUDE.md](CLAUDE.md) for authoring guidelines.
+See [AGENTS.md](AGENTS.md) for authoring guidelines.
