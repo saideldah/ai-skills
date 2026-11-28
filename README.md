@@ -12,6 +12,7 @@ Skills are markdown files that define step-by-step processes for Claude Code to 
 |-------|---------|
 | [generate-prd](generate-prd/SKILL.md) | Writing a PRD, planning a feature, or documenting requirements before implementation |
 | [idea-stress-test](idea-stress-test/SKILL.md) | Stress-testing a plan or design ("grill me") |
+| [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding, comparing, or validating business ideas and assessing readiness for the next stage |
 
 ## Usage
 
