@@ -1,11 +1,13 @@
 ---
 name: idea-stress-test
-description: Use when the user wants to stress-test a plan, design, or idea, or when they say "grill me". Conducts a relentless one-question-at-a-time interview, walking every branch of the decision tree to reach shared understanding.
+description: Use when the user wants a constructive challenge to a specific idea, plan, design, strategy, or decision, including requests to "grill me" or stress-test their assumptions through focused questioning.
 ---
 
 # Grill Me
 
 Interview the user relentlessly about every aspect of their plan until you reach shared understanding. Walk each branch of the decision tree, resolving dependencies between decisions one-by-one.
+
+Use `startup-idea-discovery` for requests to find business opportunities, assess feasibility, or gather evidence about whether customers will pay. Use `generate-prd` when the requested deliverable is a product requirements document.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 ---
 name: generate-prd
-description: Use when user wants to write a PRD, create a product requirements document, plan a new feature, or document requirements before implementation.
+description: Use when the user asks to write or generate a product requirements document (PRD) for a product or feature.
 ---
 
 # Write a PRD
@@ -8,6 +8,8 @@ description: Use when user wants to write a PRD, create a product requirements d
 ## Overview
 
 Create a PRD through structured user interview, codebase exploration, and module design — then submit it as a GitHub issue. **Never draft the PRD early.** Earn it through the full process.
+
+Use `startup-idea-discovery` for commercial validation and `idea-stress-test` for an adversarial interview about a specific plan or decision.
 
 ## The Process
 

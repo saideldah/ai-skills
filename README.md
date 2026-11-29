@@ -10,10 +10,9 @@ Each skill packages instructions in `SKILL.md` and can include references and te
 
 | Skill | Trigger |
 |-------|---------|
-| [generate-prd](generate-prd/SKILL.md) | Writing a PRD, planning a feature, or documenting requirements before implementation |
-| [idea-stress-test](idea-stress-test/SKILL.md) | Stress-testing a plan or design ("grill me") |
-| [side-hustle-validation](side-hustle-validation/SKILL.md) | Evaluating a side hustle alongside full-time work, including country-specific market, legal, tax, and operating feasibility |
-| [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding, comparing, or validating business ideas and assessing readiness for the next stage |
+| [generate-prd](generate-prd/SKILL.md) | Writing a product requirements document. “Write a PRD for this feature.” |
+| [idea-stress-test](idea-stress-test/SKILL.md) | Challenging a specific plan, idea or decision through focused questioning. “Grill me on my pricing plan.” |
+| [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding business or side-hustle ideas, testing willingness to pay, assessing commercial and country-specific feasibility, or deciding if a side hustle can grow. “Will customers pay for my pricing plan?” |
 
 ## Install Startup Idea Discovery
 
@@ -59,7 +58,14 @@ cp -R startup-idea-discovery "$skills_dir/"
 
 ### Try the skill
 
-Use the instruction for your tool in the table. Then give the agent a small discovery task such as `Help me identify the riskiest assumption in my business idea and design a low-cost test.`
+Use the instruction for your tool in the table. Invoke the skill by itself to start a one-question-at-a-time interview. It uses your goal and constraints to help you find ideas or validate an existing one.
+
+Try one of these prompts.
+
+- “Help me find a business I can start on evenings and weekends.”
+- “Can this photo-editing service earn €300 in monthly profit alongside my job?”
+- “I want to earn extra income first and decide later whether to grow.”
+- “I work full-time in Germany. How should I test a paid offer for US customers?”
 
 If the skill is missing, confirm that `<skills_dir>/startup-idea-discovery/SKILL.md` exists and start a new session or reload the tool's skills.
 
@@ -67,17 +73,7 @@ If the skill is missing, confirm that `<skills_dir>/startup-idea-discovery/SKILL
 
 Run `git pull --ff-only` in the checkout while on `main`, then rerun the copy command for each directory where you installed a copy. If you already linked the skill to a checkout, pull in that checkout to update it.
 
-## Install Side Hustle Validation
-
-From the repository root, copy the full folder. For other clients, use their `skills_dir` from the [local install table](#install-from-a-local-checkout).
-
-```sh
-skills_dir="$HOME/.agents/skills" # Codex
-mkdir -p "$skills_dir"
-cp -R side-hustle-validation "$skills_dir/"
-```
-
-In Codex, select `$side-hustle-validation`. In Claude Code, use `/side-hustle-validation`. Try `Evaluate selling personalised children's books in Canada while living in Germany and working full-time.` The skill begins with any missing discovery questions and uses current web research for the assessment.
+Startup Idea Discovery now handles side-hustle validation. If you previously installed `side-hustle-validation`, remove that old entry from your client's skills directory after updating Startup Idea Discovery, then reload skills or start a new session.
 
 ## Usage in Claude Code
 

@@ -1,10 +1,10 @@
 # Idea exploration and evaluation
 
-Read existing context before asking about the founder. Learn the constraints that change the opportunity set, one at a time. Consider professional experience, domain knowledge and interests, network and customer access, geography, available capital and weekly hours, income target and timeline, risk tolerance, preferred business models, and bootstrap or investment ambitions. For an additional-income goal, use the required net monthly income and available hours to screen for feasible customer volume, delivery capacity and speed to cash.
+Start from the profile established in the [founder interview](founder-interview.md). Screen early for cash exposure, required hours and availability, job or legal conflicts, and a credible path to customers. For a supplemental income goal, check the sales volume and owner hours needed to earn the target. If an idea fails an essential constraint, see whether a narrower offer can serve the same buyer problem before setting it aside.
 
 Generate a short, varied list around concrete signals. Look for a problem the founder has experienced, high-cost workflows, existing spending, dissatisfied customers, underserved segments, fragmented suppliers, inefficient distribution, overcomplicated products, regulatory or demographic shifts, emerging technology, or proven models that could transfer to a new market. Favor constraints the founder can use as advantages. Consider service-first, resale, local or other low-capital models where appropriate.
 
-Each candidate should specify the target customer and problem, proposed solution, why the opportunity exists now, payer and revenue model, alternatives and reason to switch, startup complexity, estimated time to first revenue, largest risk, and lowest-cost credible test. Mark speculative inputs. Use the [idea canvas](../assets/templates/idea-canvas.md) for candidates worth tracking.
+For each candidate identify the problem, target segment and first reachable buyers, why the opportunity exists now, existing alternatives and the reason to switch. State the smallest paid offer, willingness-to-pay signal, acquisition route, pricing and unit economics, part-time delivery plan, hours and upfront investment, and time to first revenue. Mark speculative inputs and name the biggest risk and the cheapest credible test. Where growth is a goal or an option, identify what must become repeatable and the evidence needed for further investment. Surface operational, financial and legal barriers early. Use the [idea canvas](../assets/templates/idea-canvas.md) for candidates worth tracking.
 
 ## Compare candidates
 
@@ -12,16 +12,18 @@ Use a common founder objective, time horizon and evidence standard. Rate each cr
 
 | Criterion | Weight | A higher score indicates |
 |---|---:|---|
-| Problem severity | 15% | Bigger consequences per occurrence |
-| Problem frequency | 10% | More frequent occurrence per target customer |
-| Willingness to pay | 20% | Stronger observed spend, budget or commitments |
-| Market opportunity | 10% | Larger opportunity relative to the founder's goals |
-| Competitive differentiation | 10% | Stronger advantage over the current alternative |
-| Founder-market fit | 10% | More relevant experience, assets or relationships |
-| Customer accessibility | 10% | Easier access to qualified prospects and buyers |
-| Time to first revenue | 10% | Shorter realistic path to collected revenue |
-| Implementation feasibility | 5% | More feasible within the founder's constraints |
+| Customer demand | 20% | More severe or frequent problems, stronger evidence of willingness to pay, a better reason to switch and a market that fits the goal |
+| Founder fit | 10% | More relevant experience, interests, assets or relationships |
+| Part-time feasibility | 10% | Setup and delivery fit the hours and schedule available |
+| Startup cost | 5% | Less upfront cash and fewer fixed commitments |
+| Time to first revenue | 10% | A shorter realistic path to collected revenue |
+| Profitability | 15% | Higher sustainable profit and earnings per owner hour |
+| Customer acquisition | 10% | Easier access to qualified buyers and a credible conversion path |
+| Maintenance effort | 5% | Predictable support and administration, with workable coverage during absences |
+| Legal complexity | 5% | Manageable registration, tax, employment and liability obligations |
+| Growth potential | 5% | More repeatable demand and delivery, with revenue less dependent on owner hours |
+| Risk | 5% | Lower residual financial, operational, legal and commercial exposure |
 
-Add each rating divided by 5 times its percentage weight. The result is out of 100. For instance, a 4 on the 15% severity criterion contributes 12 points. For each rating record the basis, any key assumption, and confidence. If a founder objective justifies changing weights, record why, make the weights total 100%, and use them consistently across ideas. Screen out hard violations of founder constraints separately so a weighted score cannot hide them.
+Add each rating divided by 5 times its percentage weight. The result is out of 100. For instance, a 4 on profitability contributes 12 points. For each rating record the basis, any key assumption and confidence. Adjust weights for the founder's goal and explain the change. For example, shift the growth weight to profitability or maintenance for a founder focused on supplemental income. Keep weights at 100% and consistent across candidates. Apply [validation gates](validation-framework.md#feasibility-gates) regardless of score.
 
-Recommend one opportunity to investigate first. Lead with why it outranks the alternatives, its main risk and the first test that could reverse the ranking. Whenever you present a numeric ranking, include an auditable scorecard in the reply or link to it in the workspace. Give each criterion's exact weight and each idea's rating, evidence or assumption, and confidence. A ranking directs investigation and carries the confidence of its inputs.
+Recommend one opportunity to investigate first. Explain why it fits better than the alternatives, its main risk and the first test that could reverse the ranking. For a numeric ranking, show each criterion's weight and each idea's rating, basis and confidence in the reply or a linked workspace scorecard. Invite the founder to select, reject, refine or combine candidates before deeper validation.

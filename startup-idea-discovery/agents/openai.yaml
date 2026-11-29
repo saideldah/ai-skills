@@ -1,7 +1,7 @@
 interface:
   display_name: "Startup Idea Discovery"
-  short_description: "Discover and validate business ideas"
-  default_prompt: "Use $startup-idea-discovery to evaluate whether my business idea is worth pursuing."
+  short_description: "Discover and validate businesses, startups, and side hustles"
+  default_prompt: "Use $startup-idea-discovery to help me find or validate a business I can start with the time and budget I have."
 
 policy:
   allow_implicit_invocation: true
