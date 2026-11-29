@@ -12,6 +12,7 @@ Each skill packages instructions in `SKILL.md` and can include references and te
 |-------|---------|
 | [generate-prd](generate-prd/SKILL.md) | Writing a PRD, planning a feature, or documenting requirements before implementation |
 | [idea-stress-test](idea-stress-test/SKILL.md) | Stress-testing a plan or design ("grill me") |
+| [side-hustle-validation](side-hustle-validation/SKILL.md) | Evaluating a side hustle alongside full-time work, including country-specific market, legal, tax, and operating feasibility |
 | [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding, comparing, or validating business ideas and assessing readiness for the next stage |
 
 ## Install Startup Idea Discovery
@@ -65,6 +66,18 @@ If the skill is missing, confirm that `<skills_dir>/startup-idea-discovery/SKILL
 ### Update the skill
 
 Run `git pull --ff-only` in the checkout while on `main`, then rerun the copy command for each directory where you installed a copy. If you already linked the skill to a checkout, pull in that checkout to update it.
+
+## Install Side Hustle Validation
+
+From the repository root, copy the full folder. For other clients, use their `skills_dir` from the [local install table](#install-from-a-local-checkout).
+
+```sh
+skills_dir="$HOME/.agents/skills" # Codex
+mkdir -p "$skills_dir"
+cp -R side-hustle-validation "$skills_dir/"
+```
+
+In Codex, select `$side-hustle-validation`. In Claude Code, use `/side-hustle-validation`. Try `Evaluate selling personalised children's books in Canada while living in Germany and working full-time.` The skill begins with any missing discovery questions and uses current web research for the assessment.
 
 ## Usage in Claude Code
 
