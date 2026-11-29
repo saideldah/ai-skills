@@ -1,4 +1,0 @@
-interface:
-  display_name: "Side Hustle Validation"
-  short_description: "Assess side hustle viability alongside full-time work"
-  default_prompt: "Use $side-hustle-validation to assess whether my side hustle can work alongside my full-time job in the countries I plan to operate and sell in."

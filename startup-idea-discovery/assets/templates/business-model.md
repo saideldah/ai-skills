@@ -10,12 +10,15 @@
 
 | Input or result | Unit and period | Conservative | Base | Optimistic | Source, status and confidence |
 |---|---|---:|---:|---:|---|
-| Paid volume, price and revenue | | | | | |
-| Startup capital and working capital | | | | | |
+| Paying customers, orders, price and net sales revenue | | | | | |
+| Startup capital, peak cash and maximum loss | | | | | |
 | Fixed and variable costs | | | | | |
 | Gross and contribution margins | | | | | |
 | CAC, retention, LTV and payback where relevant | | | | | |
-| Break-even volume and cash requirement | | | | | |
-| Time to first revenue and time to profitability | | | | | |
+| Operating profit, after-tax profit and take-home as supported | | | | | |
+| Orders for break-even and the founder's profit target | | | | | |
+| Owner hours for sales, delivery, support and administration | | | | | |
+| Capacity and effective hourly earnings | | | | | |
+| Time to first revenue, profitability and cash payback | | | | | |
 
 **Founder fit, key sensitivity and next commercial test**

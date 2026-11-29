@@ -12,10 +12,13 @@ Income or growth goal, hours, capital, geography, network and appetite for risk 
 | Specific problem and latest observed example | |
 | Proposed customer outcome and solution | |
 | Why this opportunity exists now | |
-| Payer, revenue model and indicative price | |
+| Payer, smallest paid offer, pricing and indicative unit economics | |
 | Existing alternatives and reason to switch | |
-| Startup complexity and resources | |
+| First reachable customers and acquisition route | |
+| Part-time delivery, required cash and owner hours | |
+| Obligations or blockers for launch and growth | |
 | Estimated time to first collected revenue | |
 | Biggest risk and cheapest credible test | |
+| Evidence needed for repeatability or growth, if relevant | |
 
 **Current recommendation and next action**
