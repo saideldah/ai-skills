@@ -13,6 +13,7 @@ Each skill packages instructions in `SKILL.md` and can include references and te
 | [generate-prd](generate-prd/SKILL.md) | Writing a product requirements document. “Write a PRD for this feature.” |
 | [idea-stress-test](idea-stress-test/SKILL.md) | Challenging a specific plan, idea or decision through focused questioning. “Grill me on my pricing plan.” |
 | [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding business or side-hustle ideas, testing willingness to pay, assessing commercial and country-specific feasibility, or deciding if a side hustle can grow. “Will customers pay for my pricing plan?” |
+| [technical-design-partner](technical-design-partner/SKILL.md) | Comparing engineering options, designing or reviewing systems, and planning delivery. “Should we add a queue to handle retries?” |
 
 ## Install Startup Idea Discovery
 
@@ -26,7 +27,7 @@ $skill-installer Install https://github.com/saideldah/ai-skills/tree/main/startu
 
 ### Install from a local checkout
 
-These commands work on macOS and Linux. If you already have the repository, open a terminal at its root and skip the clone.
+These commands work on macOS and Linux. If you already have the repository, open a terminal at its root and skip the clone. For [Technical Design Partner](#install-technical-design-partner), use the same directory and invocation instructions with `technical-design-partner` in place of `startup-idea-discovery`.
 
 ```sh
 git clone https://github.com/saideldah/ai-skills.git
@@ -75,6 +76,22 @@ Run `git pull --ff-only` in the checkout while on `main`, then rerun the copy co
 
 Startup Idea Discovery now handles side-hustle validation. If you previously installed `side-hustle-validation`, remove that old entry from your client's skills directory after updating Startup Idea Discovery, then reload skills or start a new session.
 
+## Install Technical Design Partner
+
+From the repository root, copy the full package. The example uses the personal skills directory for Codex. For other clients, use the [directory for your tool](#install-from-a-local-checkout).
+
+```sh
+skills_dir="$HOME/.agents/skills"
+mkdir -p "$skills_dir"
+cp -R technical-design-partner "$skills_dir/"
+```
+
+In Codex, type `$technical-design-partner` and select **Technical Design Partner**. If it is missing, check that `<skills_dir>/technical-design-partner/SKILL.md` exists and reload skills or start a new session.
+
+Try “We have one application and a small team. Should we split billing into its own service? Walk me through the first decision.”
+
+To update, pull the latest changes on `main` and repeat the copy command.
+
 ## Usage in Claude Code
 
 Claude Code can select installed skills automatically when a request matches their descriptions. To invoke a skill directly, type its slash command.
@@ -82,6 +99,7 @@ Claude Code can select installed skills automatically when a request matches the
 ```text
 /generate-prd
 /idea-stress-test
+/technical-design-partner
 ```
 
 ## Adding a Skill

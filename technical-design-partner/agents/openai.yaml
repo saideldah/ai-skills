@@ -1,0 +1,4 @@
+interface:
+  display_name: "Technical Design Partner"
+  short_description: "Evaluate engineering choices and design reliable systems"
+  default_prompt: "Use $technical-design-partner to help me choose the simplest reliable architecture for my project."
