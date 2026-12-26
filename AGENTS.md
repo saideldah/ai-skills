@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository contains reusable skills for coding agents. Edit each skill in its top-level directory. Use the [README](README.md#install-startup-idea-discovery) when testing installation or updating client-specific instructions.
+This repository contains reusable skills for coding agents. Edit each skill in its top-level directory. Use the [README](README.md#install-skills) when testing installation or updating client-specific instructions.
 
 ## Package a skill
 

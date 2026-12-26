@@ -7,9 +7,9 @@ description: Use when the user asks to write or generate a product requirements 
 
 ## Overview
 
-Create a PRD through structured user interview, codebase exploration, and module design — then submit it as a GitHub issue. **Never draft the PRD early.** Earn it through the full process.
+Create a PRD through structured user interview, codebase exploration, and module design — then deliver it as a GitHub issue when available, or as a Markdown document otherwise. **Never draft the PRD early.** Earn it through the full process.
 
-Use `startup-idea-discovery` for commercial validation and `idea-stress-test` for an adversarial interview about a specific plan or decision.
+Use `startup-idea-discovery` for commercial validation, `idea-stress-test` for an adversarial interview about a specific plan or decision, and `technical-design-partner` for architecture decisions, system design, or phased implementation roadmaps.
 
 ## The Process
 
@@ -22,7 +22,7 @@ digraph prd_flow {
     "More branches?" -> "Design modules" [label="no"];
     "Design modules" -> "User approves modules?" [shape=diamond];
     "User approves modules?" -> "Design modules" [label="adjust"];
-    "User approves modules?" -> "Write PRD + submit GitHub issue" [label="yes"];
+    "User approves modules?" -> "Write + deliver PRD" [label="yes"];
 }
 ```
 
@@ -42,6 +42,8 @@ Before interviewing further, explore the repo to:
 - Identify what already exists vs. what needs to be built
 
 **Do not skip this.** Generic PRDs come from skipping this step.
+
+If no repository exists yet (greenfield product) or codebase access is unavailable, state that limitation and ask the user for any relevant existing context before starting the deep interview.
 
 ## Step 3: Deep Interview — Walk Every Branch
 
@@ -120,9 +122,11 @@ Use this template:
 [Anything else relevant]
 ```
 
-## Step 6: Submit as a GitHub Issue
+## Step 6: Deliver the PRD
 
-Post the completed PRD as a GitHub issue in the relevant repository.
+When GitHub issue creation is available and a target repository applies, post the completed PRD as a GitHub issue in that repository. Confirm the target repository if ambiguous, or ask for approval before creating an external issue if the user has not already requested posting it.
+
+If GitHub issue creation is unavailable or no GitHub repository applies, write the completed PRD to a Markdown file in the workspace (or return the complete Markdown PRD directly in chat if file writing is unavailable) and state that no GitHub issue was created.
 
 ## Anti-Patterns
 
@@ -132,5 +136,5 @@ Post the completed PRD as a GitHub issue in the relevant repository.
 | Ask 10 surface questions then draft | Walk each branch to resolution first |
 | Skip codebase exploration | Always explore before deep interview |
 | Produce generic PRD | Ground every section in codebase reality |
-| End with "want me to adjust?" | Post the GitHub issue. That's the deliverable. |
+| End with "want me to adjust?" | Deliver the completed PRD (GitHub issue, workspace Markdown file, or chat document). That's the deliverable. |
 | Leave open questions in PRD | Resolve them in the interview, not the doc |
