@@ -12,7 +12,7 @@ Each skill packages instructions in `SKILL.md` and can include references and te
 |-------|---------|
 | [generate-prd](generate-prd/SKILL.md) | Writing a product requirements document. “Write a PRD for this feature.” |
 | [idea-stress-test](idea-stress-test/SKILL.md) | Challenging a specific plan, idea or decision through focused questioning. “Grill me on my pricing plan.” |
-| [prioritization-assistant](prioritization-assistant/SKILL.md) | Planning a realistic day, prioritizing overloaded task lists, time-blocking around constraints and energy, adaptive mid-day replanning, ADHD-friendly pacing, or end-of-day reflection. “Help me prioritize today's tasks and plan a realistic day.” |
+| [prioritization-assistant](prioritization-assistant/SKILL.md) | Daily and monthly priorities, replanning and reflection. Light gives a quick next step by default; Advanced adds a detailed schedule or review. “Help me pick one priority and a small first step for today.” |
 | [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding business or side-hustle ideas, testing willingness to pay, assessing commercial and country-specific feasibility, or deciding if a side hustle can grow. “Will customers pay for my pricing plan?” |
 | [technical-design-partner](technical-design-partner/SKILL.md) | Comparing engineering options, designing or reviewing systems, and planning delivery. “Should we add a queue to handle retries?” |
 
@@ -120,7 +120,10 @@ Try one of these prompts:
 - **`idea-stress-test`**:
   - “Grill me on my pricing plan.”
 - **`prioritization-assistant`**:
-  - “Help me plan my day from 9 to 5. I have 8 tasks, two meetings, medium energy, and a hard stop at 5pm.”
+  - “Light. I have 10 minutes and low energy. Help me start my report.”
+  - “Advanced. Plan my day from 9 to 5 around two meetings and a hard stop at 5pm.”
+  - “Review this month and pick one priority for next month.”
+  - “Advanced monthly review. I have four free evenings next month. Help me choose milestones.”
   - “I'm overwhelmed and stuck—help me pick my top 3 priorities and give me one tiny next step.”
   - “My morning ran 90 minutes behind and my energy crashed. Replan my afternoon without extending past 17:00.”
   - “Let's do a quick end-of-day reflection and decide what carries into tomorrow.”

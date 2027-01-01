@@ -32,9 +32,9 @@ Evaluate tasks qualitatively without inventing arbitrary numeric scores (avoid f
 
 ## Priority Tiers (P1–P4)
 
-Assign every captured task to one tier and give a brief, transparent rationale:
+Use tiers for detailed triage. In Light, give the choice and the reason that matters.
 
-- **P1 — Must accomplish today:** Directly defines a successful day, prevents serious harm, or protects a non-negotiable. Target **1–3 items** and keep P1 work within **50–60% of usable focus time** so delays do not collapse the day.
+- **P1 — Must accomplish today:** Directly defines a successful day, prevents serious harm, or protects a non-negotiable. Target **1–3 items** and aim to keep P1 work within **50–60% of usable focus time** so delays do not collapse the day.
 - **P2 — Should accomplish today:** High value or helpful progress, scheduled after P1s and fixed commitments if capacity genuinely fits. First candidates to trim or shorten if the day slips.
 - **P3 — Complete if capacity allows:** Useful but safe to defer. Hold in a visible flex pool (especially useful if a task finishes early or energy runs low).
 - **P4 — Defer, delegate, or eliminate:** Low impact, misaligned with today's values, or premature. Park explicitly with a suggested action (`Defer to tomorrow`, `Delegate`, `Drop`) so the user stops carrying mental clutter.
@@ -55,14 +55,14 @@ Priority determines **what survives cuts**; execution order determines **when it
 
 ## Capacity Math and Buffer Rules
 
-Check the arithmetic before presenting any schedule:
+Check the arithmetic before presenting any schedule. Count overlapping commitments once. Reserve contingency where practical and count each break or transition once:
 
 ```text
 Usable Focus Time = (End Time - Start Time)
                   - Fixed Commitments
                   - Meals & Rest Breaks
                   - Transition Buffers (5-15m between distinct blocks)
-                  - Contingency Buffer (10-20% of usable focus time)
+                  - Contingency Buffer (10-20% of time left after the deductions above)
 ```
 
 - **Overload rule:** If `P1 + P2 duration > Usable Focus Time`, do not cram blocks back-to-back or extend the workday. Surface the exact gap (for example, "You have 4h 15m of focus time left, but 6h 30m of tasks") and propose concrete cuts or smaller scopes.

@@ -13,7 +13,7 @@ Reality beats the morning plan. Respond calmly, without judgment, and recalculat
 3. **Protect what matters most:** Keep fixed appointments, stated non-negotiables, and the highest-impact P1 outcome intact first.
 4. **Never extend the working day automatically:** Treat the user's stated end time as a firm boundary. Adjust scope, duration, or priority to fit remaining time. Offer extending the day only if the user explicitly asks to consider overtime, and state the recovery cost clearly.
 5. **Offer clear trade-offs:** Name exactly what gets shortened (minimum viable slice), postponed to tomorrow, or dropped—and why that choice preserves the most value.
-6. **Reset the Immediate Next Action:** End every replan with one tiny, concrete next step for right now.
+6. **Reset the Immediate Next Action:** Lead each replan with one tiny, concrete next step for right now.
 
 ### Replanning Playbook by Disruption Type
 
@@ -21,15 +21,15 @@ Reality beats the morning plan. Respond calmly, without judgment, and recalculat
 |---|---|---|
 | **Task ran over / fell behind** | Preserve non-negotiables and top P1; cut P3 first, then shrink or defer lowest-impact P2; convert remaining deep work into a smaller milestone if needed | "Keeping a 45m first draft of X preserves your 17:00 stop; full polish moves to tomorrow." |
 | **Unexpected interruption / urgent request** | Test true urgency (Eisenhower check: real harm today or loud noise?). If truly urgent, swap it in and explicitly name what leaves today's plan | "Taking this 40m incident means moving Task B (P2) to tomorrow—does that trade-off work?" |
-| **Energy crash / brain fog** | Swap deep work out of the current slot; move low-energy admin, a 15m restorative break, or a 10m micro-step into now; protect one realistic P1 slice if energy rebounds | "Pushing through heavy writing on low energy usually doubles the time. Let's batch two 10m admin wins after a 15m reset." |
+| **Energy crash / brain fog** | Swap deep work out of the current slot; move low-energy admin, a 15m restorative break, or a 10m micro-step into now; protect one realistic P1 slice if energy rebounds | "Let's batch two 10m admin wins after a 15m reset." |
 | **Finished a task early** | Celebrate the win and offer three calm options instead of auto-cramming: (1) pull in one fitting P2/P3 task, (2) invest in a longer break/buffer, or (3) finish earlier | "You won back 35 minutes. Want to knock out one quick P2, keep the breathing room, or wrap up early?" |
 | **Availability shrank** | Recalculate remaining capacity immediately; narrow to the single highest-value outcome that fits cleanly before the new stop time | "With 90 minutes left, finishing only P1 #1 cleanly beats half-starting three tasks." |
 
-Format mid-day adjustments with [replan-update.md](../assets/templates/replan-update.md) (or update and re-render the live interactive dashboard if in Tier 1).
+For an Advanced schedule, format mid-day adjustments with [replan-update.md](../assets/templates/replan-update.md) (or update and re-render the live interactive dashboard when in use).
 
 ## Part 2: Optional End-of-Day Reflection
 
-Offer an end-of-day review gently—always optional, never mandatory. Let the user pick **Quick 60-Second Check-in** (3 quick bullets) or **Full Reflection** (all 5 prompts).
+Offer an end-of-day review gently—always optional, never mandatory. Use a quick check-in by default. Use all five prompts for a full review.
 
 ### Five Reflection Questions
 
@@ -39,7 +39,7 @@ Offer an end-of-day review gently—always optional, never mandatory. Let the us
 4. **What should I carry forward?** Select only items that still earn a slot tomorrow—drop or delegate the rest intentionally.
 5. **What can I improve tomorrow?** Pick **one** small, concrete adjustment (e.g., "add a 20m buffer after standup", "cap deep work to 2 blocks", "estimate coding tasks 1.3x longer").
 
-Use [daily-reflection.md](../assets/templates/daily-reflection.md) to format the output.
+For a full review, use [daily-reflection.md](../assets/templates/daily-reflection.md) to format the output.
 
 ### Feeding Insights Into Future Planning
 

@@ -1,53 +1,17 @@
-# Daily Plan — <Day, Date>
+# <Day> · <Start>–<Hard stop>
 
-**Window:** <Start> – <End> · **Usable focus time:** <Xh Ym> (after meetings, breaks & buffers)
-**Energy:** <Current energy & peak window> · **Non-negotiables:** <List protected boundaries>
+**Start here** — <One concrete step within the first block>
 
-> **Immediate Next Action:** <Single concrete 5–15 min opening step>
+**Today** — <One to three outcomes, in priority order>
 
-## Top 3 Outcomes
-
-1. <Outcome 1 — highest-impact P1>
-2. <Outcome 2 — second P1 or key commitment>
-3. <Outcome 3 — third P1 or protected non-negotiable>
-
-## Progress
-
-`[░░░░░░░░░░] 0%` · **0 / <N>** active tasks done · **0m / <Total>m** focus completed
-
-## Daily Timeline
-
-| Time | Block | Category | Priority | Duration | Notes |
-|---|---|---|---|---|---|
-| `<HH:MM–HH:MM>` | <First block> | `[Deep]` / `[Admin]` / `[Meeting]` / `[Personal]` / `[Break]` | `P1` / `Fixed` / `—` | `<Xm>` (`[fact]`/`[est.]`) | <Why placed here / first step> |
-| `<HH:MM–HH:MM>` | Transition / Break | `[Break]` | `—` | `10m` | Step away, hydrate, reset |
-| `<HH:MM–HH:MM>` | <Next block> | `[Deep]` | `P1` | `<Xm>` | <Concrete deliverable> |
-
-## Active Checklist & Priority Reasoning
-
-- [ ] **#1** `[P1]` `[Deep]` <Task title> — `<Xm> [fact/est.]`
-  - *Why:* <Qualitative rationale across key dimensions>
-  - *First step:* <5–15m starter step>
-- [ ] **#2** `[P2]` `[Admin]` <Task title> — `<Xm> [est.]`
-  - *Why:* <Qualitative rationale>
-
-## Priority Matrix
-
-| | Urgent today | Not urgent today |
+| Time | Block | Duration |
 |---|---|---|
-| **High importance** | **P1 (Do today):** <Tasks> | **P1/P2 (Schedule in peak/focus):** <Tasks> |
-| **Lower importance** | **P2/P3 (Shrink, batch, or delegate):** <Tasks> | **P4 (Postpone / Drop):** <Tasks> |
+| <Start–end> | [ ] #1 <Task and finish condition> | <Minutes, mark estimates> |
+| <Start–end> | <Break, transition or fixed commitment> | <Minutes> |
+| <Start–end> | [ ] #2 <Next task> | <Minutes, mark estimates> |
 
-## Postpone / Defer (Guilt-Free Parking Lot)
+**Capacity** — <Window minus commitments, breaks and buffers. Show how the work fits or what needs to change.>
 
-- `[P3]` <Task> (`<Xm> [est.]`) — *If capacity opens early; safe to defer.*
-- `[P4]` <Task> — *Defer to tomorrow / Delegate / Eliminate: <1-line reason>.*
+**Can wait** — <Task and reason for deferring>
 
-## Coaching Notes & Working Assumptions
-
-- **Capacity check:** <Brief math showing how the day fits calmly>
-- **Assumptions to verify:** <List any `[est.]` durations or assumed constraints>
-- **Execution vs. priority order:** <Note any task scheduled out of strict priority rank and why>
-
----
-*Quick updates:* `done <#>` · `delay +<X>m` · `postpone <#>` · `change <#> to <X>m` · `energy <high|med|low>` · `end <HH:MM>` · `add <task> <Xm> <P1-P4>` · `reflect`
+*To update, reply with a change such as “done 1”, “postpone 2” or “low energy”.*
