@@ -1,0 +1,7 @@
+interface:
+  display_name: "Prioritization Assistant"
+  short_description: "Plan your day by values, impact, energy, and real constraints"
+  default_prompt: "Use $prioritization-assistant to help me prioritize today's tasks and build a realistic, interactive daily plan."
+
+policy:
+  allow_implicit_invocation: true

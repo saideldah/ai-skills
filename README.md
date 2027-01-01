@@ -10,9 +10,9 @@ Each skill packages instructions in `SKILL.md` and can include references and te
 
 | Skill | Trigger |
 |-------|---------|
-| [daily-prioritization-coach](daily-prioritization-coach/SKILL.md) | Planning a realistic day, prioritizing overloaded task lists, time-blocking around constraints and energy, adaptive mid-day replanning, ADHD-friendly pacing, or end-of-day reflection. “Help me prioritize today's tasks and plan a realistic day.” |
 | [generate-prd](generate-prd/SKILL.md) | Writing a product requirements document. “Write a PRD for this feature.” |
 | [idea-stress-test](idea-stress-test/SKILL.md) | Challenging a specific plan, idea or decision through focused questioning. “Grill me on my pricing plan.” |
+| [prioritization-assistant](prioritization-assistant/SKILL.md) | Planning a realistic day, prioritizing overloaded task lists, time-blocking around constraints and energy, adaptive mid-day replanning, ADHD-friendly pacing, or end-of-day reflection. “Help me prioritize today's tasks and plan a realistic day.” |
 | [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding business or side-hustle ideas, testing willingness to pay, assessing commercial and country-specific feasibility, or deciding if a side hustle can grow. “Will customers pay for my pricing plan?” |
 | [technical-design-partner](technical-design-partner/SKILL.md) | Comparing engineering options, designing or reviewing systems, and planning delivery. “Should we add a queue to handle retries?” |
 
@@ -57,7 +57,7 @@ Install all five skills:
 ```sh
 skills_dir="$HOME/.agents/skills"
 mkdir -p "$skills_dir"
-cp -R daily-prioritization-coach generate-prd idea-stress-test startup-idea-discovery technical-design-partner "$skills_dir/"
+cp -R generate-prd idea-stress-test prioritization-assistant startup-idea-discovery technical-design-partner "$skills_dir/"
 ```
 
 If a skill is missing, confirm that `<skills_dir>/<skill-name>/SKILL.md` exists and start a new session or reload the tool's skills.
@@ -84,7 +84,7 @@ $skill-installer Install https://github.com/saideldah/ai-skills/tree/main/<skill
 
 Skills in this repository use portable Markdown and zero-dependency templates so they also work directly in consumer web and desktop AI apps:
 
-- **ChatGPT / GPT (Projects or Custom GPTs):** Add `<skill-name>/SKILL.md` to project or Custom GPT instructions and attach the files in `references/` and `assets/templates/` as knowledge files. With Canvas enabled, ChatGPT can render interactive HTML templates such as `daily-prioritization-coach/assets/templates/interactive-dashboard.html`.
+- **ChatGPT / GPT (Projects or Custom GPTs):** Add `<skill-name>/SKILL.md` to project or Custom GPT instructions and attach the files in `references/` and `assets/templates/` as knowledge files. With Canvas enabled, ChatGPT can render interactive HTML templates such as `prioritization-assistant/assets/templates/interactive-dashboard.html`.
 - **Gemini (Gems or chat attachments):** Add `<skill-name>/SKILL.md` to a Gem's instructions and attach the files in `references/` and `assets/templates/`. With Canvas enabled, Gemini can render the interactive HTML dashboard directly.
 - **Claude (Claude.ai / Claude Desktop):** Enable the skill package directly or add `<skill-name>/SKILL.md`, `references/`, and `assets/templates/` to a Claude Project. With Artifacts enabled, Claude can render the interactive HTML dashboard inline.
 
@@ -103,27 +103,27 @@ All five skills work with automatic matching when your prompt matches their desc
 - **Claude Code** and **Google Antigravity (App or CLI)**:
 
 ```text
-/daily-prioritization-coach
 /generate-prd
 /idea-stress-test
+/prioritization-assistant
 /startup-idea-discovery
 /technical-design-partner
 ```
 
-- **Codex**: Type `$<skill-name>` (for example, `$daily-prioritization-coach`, `$startup-idea-discovery`, or `$technical-design-partner`).
+- **Codex**: Type `$<skill-name>` (for example, `$prioritization-assistant`, `$startup-idea-discovery`, or `$technical-design-partner`).
 - **Gemini CLI**: Run `/skills list` to confirm discovery, ask Gemini to use `<skill-name>`, and approve activation when prompted.
 
 Try one of these prompts:
 
-- **`daily-prioritization-coach`**:
-  - “Help me plan my day from 9 to 5. I have 8 tasks, two meetings, medium energy, and a hard stop at 5pm.”
-  - “I'm overwhelmed and stuck—help me pick my top 3 priorities and give me one tiny next step.”
-  - “My morning ran 90 minutes behind and my energy crashed. Replan my afternoon without extending past 17:00.”
-  - “Let's do a quick end-of-day reflection and decide what carries into tomorrow.”
 - **`generate-prd`**:
   - “Write a PRD for adding team invitations to this app.”
 - **`idea-stress-test`**:
   - “Grill me on my pricing plan.”
+- **`prioritization-assistant`**:
+  - “Help me plan my day from 9 to 5. I have 8 tasks, two meetings, medium energy, and a hard stop at 5pm.”
+  - “I'm overwhelmed and stuck—help me pick my top 3 priorities and give me one tiny next step.”
+  - “My morning ran 90 minutes behind and my energy crashed. Replan my afternoon without extending past 17:00.”
+  - “Let's do a quick end-of-day reflection and decide what carries into tomorrow.”
 - **`startup-idea-discovery`**:
   - “Help me find a business I can start on evenings and weekends.”
   - “Can this photo-editing service earn €300 in monthly profit alongside my job?”
