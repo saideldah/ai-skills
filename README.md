@@ -12,6 +12,7 @@ Each skill packages instructions in `SKILL.md` and can include references and te
 |-------|---------|
 | [generate-prd](generate-prd/SKILL.md) | Writing a product requirements document. “Write a PRD for this feature.” |
 | [idea-stress-test](idea-stress-test/SKILL.md) | Challenging a specific plan, idea or decision through focused questioning. “Grill me on my pricing plan.” |
+| [personal-os](personal-os/SKILL.md) | Connecting a personal vision to long-term milestones, annual goals, weekly commitments and ongoing reviews. “Help me build a life plan around work I enjoy and time with my family.” |
 | [personal-planner](personal-planner/SKILL.md) | Daily and monthly priorities, replanning and reflection. Light gives a quick next step by default; Advanced adds a detailed schedule or review. “Help me pick one priority and a small first step for today.” |
 | [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding business or side-hustle ideas, testing willingness to pay, assessing commercial and country-specific feasibility, or deciding if a side hustle can grow. “Will customers pay for my pricing plan?” |
 | [technical-design-partner](technical-design-partner/SKILL.md) | Comparing engineering options, designing or reviewing systems, and planning delivery. “Should we add a queue to handle retries?” |
@@ -52,12 +53,12 @@ mkdir -p "$skills_dir"
 cp -R <skill-name> "$skills_dir/"
 ```
 
-Install all five skills:
+Install all six skills:
 
 ```sh
 skills_dir="$HOME/.agents/skills"
 mkdir -p "$skills_dir"
-cp -R generate-prd idea-stress-test personal-planner startup-idea-discovery technical-design-partner "$skills_dir/"
+cp -R generate-prd idea-stress-test personal-os personal-planner startup-idea-discovery technical-design-partner "$skills_dir/"
 ```
 
 If a skill is missing, confirm that `<skills_dir>/<skill-name>/SKILL.md` exists and start a new session or reload the tool's skills.
@@ -88,6 +89,8 @@ Skills in this repository use portable Markdown and zero-dependency templates so
 - **Gemini (Gems or chat attachments):** Add `<skill-name>/SKILL.md` to a Gem's instructions and attach the files in `references/` and `assets/templates/`. With Canvas enabled, Gemini can render the interactive HTML dashboard directly.
 - **Claude (Claude.ai / Claude Desktop):** Enable the skill package directly or add `<skill-name>/SKILL.md`, `references/`, and `assets/templates/` to a Claude Project. With Artifacts enabled, Claude can render the interactive HTML dashboard inline.
 
+For Personal OS, open the [dashboard](personal-os/assets/templates/dashboard.html) in a local browser. Import the latest private JSON record and export after editing. The optional helper defaults to `~/.personal-os/record.json`. See the [storage guide](personal-os/references/storage.md) for permissions and conflict handling.
+
 When interactive UI rendering is unavailable in any provider or terminal client, skills automatically fall back to structured Markdown checklists and quick-edit text commands.
 
 ### Update skills
@@ -98,19 +101,20 @@ Startup Idea Discovery now handles side-hustle validation. If you previously ins
 
 ## Invoking and Trying the Skills
 
-All five skills work with automatic matching when your prompt matches their descriptions. For explicit invocation:
+All six skills work with automatic matching when your prompt matches their descriptions. For explicit invocation:
 
 - **Claude Code** and **Google Antigravity (App or CLI)**:
 
 ```text
 /generate-prd
 /idea-stress-test
+/personal-os
 /personal-planner
 /startup-idea-discovery
 /technical-design-partner
 ```
 
-- **Codex**: Type `$<skill-name>` (for example, `$personal-planner`, `$startup-idea-discovery`, or `$technical-design-partner`).
+- **Codex**: Type `$<skill-name>` (for example, `$personal-os`, `$personal-planner`, or `$technical-design-partner`).
 - **Gemini CLI**: Run `/skills list` to confirm discovery, ask Gemini to use `<skill-name>`, and approve activation when prompted.
 
 Try one of these prompts:
@@ -119,6 +123,10 @@ Try one of these prompts:
   - “Write a PRD for adding team invitations to this app.”
 - **`idea-stress-test`**:
   - “Grill me on my pricing plan.”
+- **`personal-os`**:
+  - “Help me discover what I want an ordinary day to look like in ten years.”
+  - “Use my existing goals to build a realistic annual strategy and an editable vision board.”
+  - “Review my quarterly progress against my life plan. I have less time for work since becoming a parent.”
 - **`personal-planner`**:
   - “I have 10 minutes and low energy. Help me start my report.”
   - “Time-block my day from 9 to 5 around two meetings and a hard stop at 5pm.”
