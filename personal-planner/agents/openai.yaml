@@ -1,0 +1,7 @@
+interface:
+  display_name: "Personal Planner"
+  short_description: "Choose a next step or plan your day or month"
+  default_prompt: "Use $personal-planner to help me pick one priority and a small first step for today."
+
+policy:
+  allow_implicit_invocation: true
