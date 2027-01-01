@@ -635,6 +635,13 @@
         <label for="endTimeInput">Hard Stop</label>
         <input id="endTimeInput" type="time" />
       </div>
+      <div class="field" style="min-width:165px;">
+        <label for="autoAdvanceInput">Clock Sync</label>
+        <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 2px;font-size:0.84rem;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer;">
+          <input id="autoAdvanceInput" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
+          Use current time on check
+        </label>
+      </div>
       <div class="field" style="min-width:170px;">
         <label for="energySelect">Current Energy</label>
         <select id="energySelect">
@@ -973,7 +980,9 @@
       const plan = normalizePlan(rawPlan);
       const endMin = toMinutes(plan.endTime);
       const completedTasks = plan.tasks.filter(t => t.completed);
-      const latestCompletion = Math.max(0, ...completedTasks.map(t => Number.isFinite(t.completedAt) ? t.completedAt : 0));
+      const latestCompletion = plan.autoAdvanceClock === false
+        ? 0
+        : Math.max(0, ...completedTasks.map(t => Number.isFinite(t.completedAt) ? t.completedAt : 0));
       const requestedStart = toMinutes(plan.startTime);
       const startMin = Math.max(requestedStart, Math.min(endMin, latestCompletion));
       const totalWindow = Math.max(0, endMin - startMin);
@@ -1173,16 +1182,21 @@
     }
 
     function stepDurationMinutes(step) {
-      // Full minute units are unambiguous. A bare "m" can also mean metres or millions.
+      // Full minute units are unambiguous.
       const minutes = step.match(/\b(\d+)\s*-?\s*min(?:ute)?s?\b/i);
       if (minutes) return Number(minutes[1]);
-      const shorthand = step.match(/\b(\d+)\s*m\b/);
-      if (!shorthand) return null;
-      const before = step.slice(0, shorthand.index);
-      const after = step.slice(shorthand.index + shorthand[0].length);
-      if (/[£€$]\s*$/.test(before) || /\b(?:walk|run|swim|cycle|drive|jog)\s*$/i.test(before)
-          || /^\s+(?:to|away|along|down|up|north|south|east|west)\b/i.test(after)) return null;
-      return Number(shorthand[1]);
+      // Parenthesized shorthand like "(10m)" is explicitly a duration.
+      const paren = step.match(/\(\s*(\d+)\s*m\s*\)/);
+      if (paren) return Number(paren[1]);
+      // Scan all bare "m" tokens so rejecting a distance or amount still finds a later duration.
+      for (const match of step.matchAll(/\b(\d+)\s*m\b/g)) {
+        const before = step.slice(0, match.index);
+        const after = step.slice(match.index + match[0].length);
+        if (/[£€$]\s*$/.test(before) || /\b(?:walk|run|swim|cycle|drive|jog)\s*$/i.test(before)
+            || /^\s+(?:to|away|along|down|up|north|south|east|west)\b/i.test(after)) continue;
+        return Number(match[1]);
+      }
+      return null;
     }
 
     function getSpotlightTask(plan, schedule) {
@@ -1208,7 +1222,7 @@
       } else if (schedule.allActiveDone) {
         alerts.push(`<div class="alert-box alert-ok">All active tasks are complete for today.</div>`);
       } else if (schedule.totalWindow <= 0) {
-        alerts.push(`<div class="alert-box alert-warn">You’ve reached your hard stop. Edit Remaining start if you’re planning ahead or checking off earlier work.</div>`);
+        alerts.push(`<div class="alert-box alert-warn">You’ve reached your hard stop. Edit Remaining start or uncheck “Use current time on check” if you’re planning ahead or checking off earlier work.</div>`);
       } else {
         if (schedule.overflowTasks.length > 0) {
           alerts.push(`<div class="alert-box alert-danger"><strong>Capacity check:</strong> ${schedule.overflowTasks.length} active task(s) need a different slot, dependency, or scope before your protected <strong>${fromMinutes(schedule.endMin)}</strong> hard stop. Shorten, split, or postpone below instead of extending your workday.</div>`);
@@ -1230,6 +1244,7 @@
       document.getElementById("dateLabel").textContent = state.dateLabel ? `· ${state.dateLabel}` : "";
       document.getElementById("startTimeInput").value = fromMinutes(schedule.startMin);
       document.getElementById("endTimeInput").value = state.endTime;
+      document.getElementById("autoAdvanceInput").checked = state.autoAdvanceClock !== false;
       const energyEl = document.getElementById("energySelect");
       if (![...energyEl.options].some(o => o.value === state.energy)) {
         const opt = document.createElement("option");
@@ -1591,10 +1606,24 @@
       }
     }
 
-    function setManualStartTime(plan, hhmm) {
+    function setAutoAdvanceClock(plan, enabled) {
+      plan.autoAdvanceClock = Boolean(enabled);
+      if (!plan.autoAdvanceClock) {
+        for (const task of plan.tasks || []) delete task.completedAt;
+      }
+    }
+
+    function setManualStartTime(plan, hhmm, now = null) {
       plan.startTime = hhmm;
-      // Override previous checkmarks only. Later completions use the clock again.
+      // Override previous checkmarks. When editing after the hard stop, pause clock auto-advance too.
       for (const task of plan.tasks || []) delete task.completedAt;
+      if (now) {
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const endMin = toMinutes(plan.endTime);
+        if (nowMin >= endMin && toMinutes(hhmm) < endMin) {
+          plan.autoAdvanceClock = false;
+        }
+      }
     }
 
     // Event delegation for task & commitment actions
@@ -1669,9 +1698,13 @@
 
     document.getElementById("startTimeInput").addEventListener("change", (e) => {
       if (e.target.value) {
-        setManualStartTime(state, e.target.value);
+        setManualStartTime(state, e.target.value, new Date());
         render();
       }
+    });
+    document.getElementById("autoAdvanceInput").addEventListener("change", (e) => {
+      setAutoAdvanceClock(state, e.target.checked);
+      render();
     });
     document.getElementById("endTimeInput").addEventListener("change", (e) => {
       if (e.target.value) { state.endTime = e.target.value; render(); }

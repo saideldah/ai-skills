@@ -22,13 +22,15 @@ const {
   removeTaskById,
   clearRemovedPrerequisites,
   setCompleted,
+  setAutoAdvanceClock,
   setManualStartTime,
+  stepDurationMinutes,
   normalizePlan,
   splitTaskById,
   formatMins
 } = runInNewContext(
   pureScript +
-  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, capacityAlerts, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, setManualStartTime, normalizePlan, splitTaskById, formatMins })"
+  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, capacityAlerts, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, setAutoAdvanceClock, setManualStartTime, stepDurationMinutes, normalizePlan, splitTaskById, formatMins })"
 );
 
 const draft = { id: "draft", title: "Draft", priority: "P1", duration: 60, energyFit: "high" };
@@ -219,6 +221,10 @@ test("the spotlight falls back to the task when a suggested step exceeds its blo
   assert.equal(getSpotlightTask(unitsDay, buildSchedule(unitsDay)).step, "Open $50M Q3 budget sheet");
   unitsDay.tasks[0].completed = true;
   assert.equal(getSpotlightTask(unitsDay, buildSchedule(unitsDay)).step, "Walk 500m to the pharmacy");
+
+  assert.equal(stepDurationMinutes("Walk 500m to pharmacy (10m)"), 10);
+  assert.equal(stepDurationMinutes("Walk 500m to pharmacy, 10m errand"), 10);
+  assert.equal(stepDurationMinutes("Review €20m budget 15m"), 15);
 });
 
 test("missing IDs get deterministic fallback IDs instead of 'undefined' and do not crash spotlight or diffs", () => {
@@ -276,6 +282,31 @@ test("a manual correction overrides earlier checkmarks but later completions adv
   assert.match(buildRevisionSummary(day, plan), /Window: 10:30–11:00/);
   setCompleted(day.tasks[1], false);
   assert.equal(buildSchedule(day).startMin, 555);
+});
+
+test("clock auto-advance can be paused manually and pauses automatically when editing after hard stop", () => {
+  const eveningDay = {
+    startTime: "09:00",
+    endTime: "17:00",
+    tasks: [
+      { id: "t1", title: "Task 1", priority: "P1", duration: 30 },
+      { id: "t2", title: "Task 2", priority: "P1", duration: 30 },
+      { id: "t3", title: "Task 3", priority: "P2", duration: 30 }
+    ]
+  };
+  setCompleted(eveningDay.tasks[0], true, new Date(2027, 0, 1, 19, 0));
+  assert.equal(buildSchedule(eveningDay).totalWindow, 0);
+  setManualStartTime(eveningDay, "09:00", new Date(2027, 0, 1, 19, 0));
+  assert.equal(eveningDay.autoAdvanceClock, false);
+  setCompleted(eveningDay.tasks[1], true, new Date(2027, 0, 1, 19, 1));
+  const afterSecond = buildSchedule(eveningDay);
+  assert.equal(afterSecond.startMin, 540);
+  assert.equal(afterSecond.overflowTasks.length, 0);
+  assert.equal(afterSecond.scheduledBlocks[0].id, "t3");
+
+  setAutoAdvanceClock(eveningDay, true);
+  setCompleted(eveningDay.tasks[1], true, new Date(2027, 0, 1, 10, 0));
+  assert.equal(buildSchedule(eveningDay).startMin, 600);
 });
 
 test("overlapping commitments remain visible when all active tasks are complete", () => {
