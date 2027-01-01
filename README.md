@@ -12,7 +12,7 @@ Each skill packages instructions in `SKILL.md` and can include references and te
 |-------|---------|
 | [generate-prd](generate-prd/SKILL.md) | Writing a product requirements document. “Write a PRD for this feature.” |
 | [idea-stress-test](idea-stress-test/SKILL.md) | Challenging a specific plan, idea or decision through focused questioning. “Grill me on my pricing plan.” |
-| [prioritization-assistant](prioritization-assistant/SKILL.md) | Daily and monthly priorities, replanning and reflection. Light gives a quick next step by default; Advanced adds a detailed schedule or review. “Help me pick one priority and a small first step for today.” |
+| [personal-planner](personal-planner/SKILL.md) | Daily and monthly priorities, replanning and reflection. Light gives a quick next step by default; Advanced adds a detailed schedule or review. “Help me pick one priority and a small first step for today.” |
 | [startup-idea-discovery](startup-idea-discovery/SKILL.md) | Finding business or side-hustle ideas, testing willingness to pay, assessing commercial and country-specific feasibility, or deciding if a side hustle can grow. “Will customers pay for my pricing plan?” |
 | [technical-design-partner](technical-design-partner/SKILL.md) | Comparing engineering options, designing or reviewing systems, and planning delivery. “Should we add a queue to handle retries?” |
 
@@ -57,7 +57,7 @@ Install all five skills:
 ```sh
 skills_dir="$HOME/.agents/skills"
 mkdir -p "$skills_dir"
-cp -R generate-prd idea-stress-test prioritization-assistant startup-idea-discovery technical-design-partner "$skills_dir/"
+cp -R generate-prd idea-stress-test personal-planner startup-idea-discovery technical-design-partner "$skills_dir/"
 ```
 
 If a skill is missing, confirm that `<skills_dir>/<skill-name>/SKILL.md` exists and start a new session or reload the tool's skills.
@@ -84,7 +84,7 @@ $skill-installer Install https://github.com/saideldah/ai-skills/tree/main/<skill
 
 Skills in this repository use portable Markdown and zero-dependency templates so they also work directly in consumer web and desktop AI apps:
 
-- **ChatGPT / GPT (Projects or Custom GPTs):** Add `<skill-name>/SKILL.md` to project or Custom GPT instructions and attach the files in `references/` and `assets/templates/` as knowledge files. With Canvas enabled, ChatGPT can render interactive HTML templates such as `prioritization-assistant/assets/templates/interactive-dashboard.html`.
+- **ChatGPT / GPT (Projects or Custom GPTs):** Add `<skill-name>/SKILL.md` to project or Custom GPT instructions and attach the files in `references/` and `assets/templates/` as knowledge files. With Canvas enabled, ChatGPT can render interactive HTML templates such as `personal-planner/assets/templates/interactive-dashboard.html`.
 - **Gemini (Gems or chat attachments):** Add `<skill-name>/SKILL.md` to a Gem's instructions and attach the files in `references/` and `assets/templates/`. With Canvas enabled, Gemini can render the interactive HTML dashboard directly.
 - **Claude (Claude.ai / Claude Desktop):** Enable the skill package directly or add `<skill-name>/SKILL.md`, `references/`, and `assets/templates/` to a Claude Project. With Artifacts enabled, Claude can render the interactive HTML dashboard inline.
 
@@ -105,12 +105,12 @@ All five skills work with automatic matching when your prompt matches their desc
 ```text
 /generate-prd
 /idea-stress-test
-/prioritization-assistant
+/personal-planner
 /startup-idea-discovery
 /technical-design-partner
 ```
 
-- **Codex**: Type `$<skill-name>` (for example, `$prioritization-assistant`, `$startup-idea-discovery`, or `$technical-design-partner`).
+- **Codex**: Type `$<skill-name>` (for example, `$personal-planner`, `$startup-idea-discovery`, or `$technical-design-partner`).
 - **Gemini CLI**: Run `/skills list` to confirm discovery, ask Gemini to use `<skill-name>`, and approve activation when prompted.
 
 Try one of these prompts:
@@ -119,7 +119,7 @@ Try one of these prompts:
   - “Write a PRD for adding team invitations to this app.”
 - **`idea-stress-test`**:
   - “Grill me on my pricing plan.”
-- **`prioritization-assistant`**:
+- **`personal-planner`**:
   - “I have 10 minutes and low energy. Help me start my report.”
   - “Time-block my day from 9 to 5 around two meetings and a hard stop at 5pm.”
   - “Review this month and pick one priority for next month.”

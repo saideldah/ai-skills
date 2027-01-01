@@ -6,7 +6,7 @@ const { Script, runInNewContext } = require("node:vm");
 
 // Exercise the shipped inline scheduler without a browser or a second copy of its logic.
 const html = readFileSync(
-  join(__dirname, "../prioritization-assistant/assets/templates/interactive-dashboard.html"),
+  join(__dirname, "../personal-planner/assets/templates/interactive-dashboard.html"),
   "utf8"
 );
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];

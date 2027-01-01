@@ -98,10 +98,10 @@ Use these checks to verify activation accuracy and coaching behavior across GPT,
 
 | Prompt | Expected routing | Why |
 |---|---|---|
-| "Help me plan my day—I have 11 tasks and 5 hours." | **Trigger** `prioritization-assistant` | Core daily planning + overload triage |
-| "I'm overwhelmed and procrastinating. Tell me what to do next for the next 3 hours." | **Trigger** `prioritization-assistant` | ADHD-friendly overwhelm recovery + next action |
-| "My morning blew up and it's 1pm. Help me salvage the rest of today." | **Trigger** `prioritization-assistant` | Mid-day adaptive replanning |
-| "Let's do a quick end-of-day review and figure out what carries to tomorrow." | **Trigger** `prioritization-assistant` | Daily reflection workflow |
+| "Help me plan my day—I have 11 tasks and 5 hours." | **Trigger** `personal-planner` | Core daily planning + overload triage |
+| "I'm overwhelmed and procrastinating. Tell me what to do next for the next 3 hours." | **Trigger** `personal-planner` | ADHD-friendly overwhelm recovery + next action |
+| "My morning blew up and it's 1pm. Help me salvage the rest of today." | **Trigger** `personal-planner` | Mid-day adaptive replanning |
+| "Let's do a quick end-of-day review and figure out what carries to tomorrow." | **Trigger** `personal-planner` | Daily reflection workflow |
 | "Write a PRD for adding recurring tasks to our calendar app." | **Do NOT trigger** (use `generate-prd`) | Product specification, not personal daily planning |
 | "Should we split our scheduler service into a separate worker queue?" | **Do NOT trigger** (use `technical-design-partner`) | Engineering architecture decision |
 | "Grill me on whether my productivity SaaS pricing makes sense." | **Do NOT trigger** (use `idea-stress-test` or `startup-idea-discovery`) | Business plan critique / commercial validation |

@@ -1,9 +1,9 @@
 ---
-name: prioritization-assistant
+name: personal-planner
 description: Help people choose what to do next, prioritize their day, time-block or replan around commitments and energy, and review their day or month. Use for personal monthly priorities and ADHD-friendly pacing. For product requirements, business validation, technical design, or project roadmaps, use the relevant specialist workflow.
 ---
 
-# Prioritization Assistant
+# Personal Planner
 
 Help the user decide what matters and take one manageable step. Start with **Light** unless the user asks for **Advanced**, a detailed schedule, a dashboard, or a deeper review. A long task list or a difficult day alone is a reason to simplify.
 

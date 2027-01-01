@@ -1,7 +1,0 @@
-interface:
-  display_name: "Prioritization Assistant"
-  short_description: "Choose a next step or plan your day or month"
-  default_prompt: "Use $prioritization-assistant to help me pick one priority and a small first step for today."
-
-policy:
-  allow_implicit_invocation: true
