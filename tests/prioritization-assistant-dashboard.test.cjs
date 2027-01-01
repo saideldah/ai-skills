@@ -15,6 +15,7 @@ const {
   INITIAL_PLAN,
   INITIAL_STATE,
   buildSchedule,
+  capacityAlerts,
   getSpotlightTask,
   buildRevisionSummary,
   hasStructuralEdits,
@@ -27,7 +28,7 @@ const {
   formatMins
 } = runInNewContext(
   pureScript +
-  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, setManualStartTime, normalizePlan, splitTaskById, formatMins })"
+  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, capacityAlerts, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, setManualStartTime, normalizePlan, splitTaskById, formatMins })"
 );
 
 const draft = { id: "draft", title: "Draft", priority: "P1", duration: 60, energyFit: "high" };
@@ -200,6 +201,14 @@ test("the spotlight falls back to the task when a suggested step exceeds its blo
   day.tasks[0].duration = 10;
   assert.equal(getSpotlightTask(day, buildSchedule(day)).step, "Outline (10m)");
 
+  for (const step of ["Outline 10m", "10 MINUTES drafting", "Write for 10 min", "A 10-minute outline"]) {
+    day.tasks[0].firstStep = step;
+    day.tasks[0].duration = 5;
+    assert.equal(getSpotlightTask(day, buildSchedule(day)).step, "Draft", step);
+    day.tasks[0].duration = 10;
+    assert.equal(getSpotlightTask(day, buildSchedule(day)).step, step);
+  }
+
   const unitsDay = {
     ...plan,
     tasks: [
@@ -234,14 +243,50 @@ test("missing IDs get deterministic fallback IDs instead of 'undefined' and do n
   assert.match(buildRevisionSummary(edited, orig), /Added commitment: 11:00-11:30 Lunch/);
 });
 
-test("a manually confirmed remaining start stays locked across subsequent checkmarks", () => {
-  const day = { ...plan, tasks: [{ ...draft, duration: 30 }, { ...call, duration: 15 }] };
-  setManualStartTime(day, "09:00");
-  setCompleted(day.tasks[0], true, new Date(2027, 0, 1, 19, 0));
-  const schedule = buildSchedule(day);
-  assert.equal(schedule.startMin, 540);
-  assert.equal(schedule.overflowTasks.length, 0);
-  assert.equal(schedule.scheduledBlocks[0].id, "call");
+test("fallback IDs avoid explicit IDs and unresolved references, including after removal", () => {
+  const day = normalizePlan({
+    ...plan,
+    tasks: [
+      { ...draft, id: "task-2" },
+      { ...call, id: null },
+      { title: "Send", priority: "P1", duration: 5, dependsOn: ["task-1"] }
+    ],
+    commitments: [
+      { title: "Meeting", start: "10:00", end: "10:15" },
+      { id: "commit-1", title: "Break", start: "10:15", end: "10:30" }
+    ]
+  });
+  assert.equal(new Set(day.tasks.map(t => t.id)).size, 3);
+  assert.equal(new Set(day.commitments.map(c => c.id)).size, 2);
+  assert.equal(day.commitments[1].id, "commit-1");
+  assert.match(buildSchedule(day).overflowTasks[0].unscheduledReason, /removed task \(task-1\)/);
+  removeTaskById(day, "task-2");
+  assert.equal(day.tasks.length, 2);
+  assert.equal(day.tasks[0].title, "Call");
+  assert.equal(normalizePlan(day).tasks[0].id, day.tasks[0].id);
+});
+
+test("a manual correction overrides earlier checkmarks but later completions advance the clock", () => {
+  const day = { ...plan, tasks: [{ ...draft }, { ...call }] };
+  setCompleted(day.tasks[0], true, new Date(2027, 0, 1, 10, 0));
+  setManualStartTime(day, "09:15");
+  assert.equal(buildSchedule(day).startMin, 555);
+  setCompleted(day.tasks[1], true, new Date(2027, 0, 1, 10, 30));
+  assert.equal(buildSchedule(day).startMin, 630);
+  assert.match(buildRevisionSummary(day, plan), /Window: 10:30–11:00/);
+  setCompleted(day.tasks[1], false);
+  assert.equal(buildSchedule(day).startMin, 555);
+});
+
+test("overlapping commitments remain visible when all active tasks are complete", () => {
+  const day = {
+    ...plan,
+    tasks: [{ ...draft, completed: true }],
+    commitments: [{ start: "09:30", end: "10:00" }, { start: "09:45", end: "10:15" }]
+  };
+  const alerts = capacityAlerts(buildSchedule(day), 1);
+  assert.match(alerts, /Fixed commitments overlap/);
+  assert.match(alerts, /All active tasks are complete/);
 });
 
 test("clearRemovedPrerequisites and splitTaskById handle missing dependsOn and numeric IDs safely", () => {

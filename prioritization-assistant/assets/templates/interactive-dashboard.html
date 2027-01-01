@@ -856,19 +856,43 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
+    function assignIds(items, prefix, references = []) {
+      // Reserve references too, so a missing prerequisite cannot become a new task.
+      const reserved = new Set(references);
+      for (const item of items) {
+        if (item.id) reserved.add(item.id);
+      }
+      const assigned = new Set();
+      let next = 1;
+      return items.map(item => {
+        let id = item.id;
+        if (!id || assigned.has(id)) {
+          do {
+            id = `${prefix}-${next++}`;
+          } while (reserved.has(id));
+        }
+        assigned.add(id);
+        return { ...item, id };
+      });
+    }
+
     function normalizePlan(plan) {
       const copy = plan && typeof plan === "object" ? plan : {};
+      const tasks = (Array.isArray(copy.tasks) ? copy.tasks : []).map(task => ({
+        ...task,
+        id: String(task?.id ?? ""),
+        dependsOn: (Array.isArray(task?.dependsOn) ? task.dependsOn : []).map(String)
+      }));
+      const commitments = (Array.isArray(copy.commitments) ? copy.commitments : []).map(block => ({
+        ...block,
+        id: String(block?.id ?? "")
+      }));
+      const references = tasks.flatMap(task => task.dependsOn);
+      if (copy.nextAction?.taskId != null) references.push(String(copy.nextAction.taskId));
       return {
         ...copy,
-        tasks: (Array.isArray(copy.tasks) ? copy.tasks : []).map((task, idx) => ({
-          ...task,
-          id: task?.id != null ? String(task.id) : `task-${idx + 1}`,
-          dependsOn: (Array.isArray(task?.dependsOn) ? task.dependsOn : []).map(String)
-        })),
-        commitments: (Array.isArray(copy.commitments) ? copy.commitments : []).map((block, idx) => ({
-          ...block,
-          id: block?.id != null ? String(block.id) : `commit-${idx + 1}`
-        })),
+        tasks: assignIds(tasks, "task", references),
+        commitments: assignIds(commitments, "commit"),
         nextAction: copy.nextAction
           ? {
               ...copy.nextAction,
@@ -884,8 +908,8 @@
       return !task.completed && (task.postponed || task.priority === "P4");
     }
 
-    function parseIdNumber(item) {
-      const match = String(item?.id ?? "").match(/(\d+)$/);
+    function parseIdNumber(id) {
+      const match = String(id ?? "").match(/(\d+)$/);
       return match ? Number(match[1]) : 0;
     }
 
@@ -900,7 +924,12 @@
 
     const INITIAL_STATE = normalizePlan(deepClone(INITIAL_PLAN));
     let state = normalizePlan(deepClone(INITIAL_PLAN));
-    let nextIdCounter = Math.max(100, ...[...state.tasks, ...state.commitments].map(parseIdNumber));
+    const reservedIds = [
+      ...state.tasks.flatMap(task => [task.id, ...task.dependsOn]),
+      ...state.commitments.map(block => block.id),
+      state.nextAction?.taskId
+    ];
+    let nextIdCounter = Math.max(100, ...reservedIds.map(parseIdNumber));
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -944,10 +973,9 @@
       const plan = normalizePlan(rawPlan);
       const endMin = toMinutes(plan.endTime);
       const completedTasks = plan.tasks.filter(t => t.completed);
-      const latestCompletion = plan.manualStart
-        ? 0
-        : Math.max(0, ...completedTasks.map(t => Number.isFinite(t.completedAt) ? t.completedAt : 0));
-      const startMin = Math.max(toMinutes(plan.startTime), Math.min(endMin, latestCompletion));
+      const latestCompletion = Math.max(0, ...completedTasks.map(t => Number.isFinite(t.completedAt) ? t.completedAt : 0));
+      const requestedStart = toMinutes(plan.startTime);
+      const startMin = Math.max(requestedStart, Math.min(endMin, latestCompletion));
       const totalWindow = Math.max(0, endMin - startMin);
 
       // Normalize and clamp fixed commitments inside [startMin, endMin]
@@ -1117,6 +1145,8 @@
         totalWindow,
         fixedMinutes,
         fixedConflict,
+        invalidWindow: requestedStart >= endMin,
+        allActiveDone: activeTasks.length > 0 && completedTasks.length === activeTasks.length,
         remainingMinutes,
         scheduledMinutes,
         bufferMinutes,
@@ -1142,6 +1172,19 @@
       return JSON.stringify(a.tasks.map(normTask)) !== JSON.stringify(b.tasks.map(normTask));
     }
 
+    function stepDurationMinutes(step) {
+      // Full minute units are unambiguous. A bare "m" can also mean metres or millions.
+      const minutes = step.match(/\b(\d+)\s*-?\s*min(?:ute)?s?\b/i);
+      if (minutes) return Number(minutes[1]);
+      const shorthand = step.match(/\b(\d+)\s*m\b/);
+      if (!shorthand) return null;
+      const before = step.slice(0, shorthand.index);
+      const after = step.slice(shorthand.index + shorthand[0].length);
+      if (/[£€$]\s*$/.test(before) || /\b(?:walk|run|swim|cycle|drive|jog)\s*$/i.test(before)
+          || /^\s+(?:to|away|along|down|up|north|south|east|west)\b/i.test(after)) return null;
+      return Number(shorthand[1]);
+    }
+
     function getSpotlightTask(plan, schedule) {
       const first = schedule.scheduledBlocks.find(b => b.type === "task");
       if (!first) return null;
@@ -1149,10 +1192,35 @@
         ? plan.nextAction.step
         : "";
       const step = first.firstStep || suggested || first.title;
-      const minutes = step.match(/\(\s*(\d+)\s*(?:m|[Mm]in(?:ute)?s?)\s*\)|\b(\d+)\s*(?:-\s*)?[Mm]in(?:ute)?s?\b|\bfor\s+(\d+)\s*m\b/);
-      const stepMinutes = minutes ? Number(minutes[1] || minutes[2] || minutes[3]) : null;
+      const stepMinutes = stepDurationMinutes(step);
       const fits = stepMinutes == null || stepMinutes <= safeDuration(first);
       return { task: first, step: fits ? step : first.title };
+    }
+
+    function capacityAlerts(schedule, priorityCount) {
+      // Capacity coaching alerts (show all active warnings together)
+      const alerts = [];
+      if (schedule.fixedConflict) {
+        alerts.push(`<div class="alert-box alert-danger">Fixed commitments overlap. Check their times.</div>`);
+      }
+      if (schedule.invalidWindow) {
+        alerts.push(`<div class="alert-box alert-danger">Hard stop must be later than start time.</div>`);
+      } else if (schedule.allActiveDone) {
+        alerts.push(`<div class="alert-box alert-ok">All active tasks are complete for today.</div>`);
+      } else if (schedule.totalWindow <= 0) {
+        alerts.push(`<div class="alert-box alert-warn">You’ve reached your hard stop. Edit Remaining start if you’re planning ahead or checking off earlier work.</div>`);
+      } else {
+        if (schedule.overflowTasks.length > 0) {
+          alerts.push(`<div class="alert-box alert-danger"><strong>Capacity check:</strong> ${schedule.overflowTasks.length} active task(s) need a different slot, dependency, or scope before your protected <strong>${fromMinutes(schedule.endMin)}</strong> hard stop. Shorten, split, or postpone below instead of extending your workday.</div>`);
+        }
+        if (priorityCount > 3) {
+          alerts.push(`<div class="alert-box alert-warn"><strong>Priority check:</strong> You have ${priorityCount} P1 tasks. Capping P1s at 1–3 protects focus and reduces overwhelm.</div>`);
+        }
+        if (alerts.length === 0) {
+          alerts.push(`<div class="alert-box alert-ok">Schedule fits cleanly inside <strong>${fromMinutes(schedule.startMin)}–${fromMinutes(schedule.endMin)}</strong> with breaks and transitions included.</div>`);
+        }
+      }
+      return alerts.join("");
     }
 
     function render() {
@@ -1234,12 +1302,10 @@
       capFill.style.width = `${capPct}%`;
       capFill.className = "meter-fill";
 
-      const invalidWindow = toMinutes(state.startTime) >= schedule.endMin;
-      const allActiveDone = schedule.activeTasks.length > 0 && schedule.remainingMinutes === 0 && schedule.overflowTasks.length === 0;
-      if (invalidWindow) {
+      if (schedule.invalidWindow) {
         document.getElementById("capacityText").textContent = "Check start/end times";
         capFill.classList.add("danger");
-      } else if (allActiveDone) {
+      } else if (schedule.allActiveDone) {
         document.getElementById("capacityText").textContent = "All active tasks complete";
       } else if (schedule.totalWindow <= 0) {
         document.getElementById("capacityText").textContent = "No time left";
@@ -1267,29 +1333,8 @@
           `).join("")
         : `<span class="empty-muted">No fixed blocks set.</span>`;
 
-      // Capacity coaching alerts (show all active warnings together)
-      const alerts = [];
-      if (invalidWindow) {
-        alerts.push(`<div class="alert-box alert-danger">Hard stop must be later than start time.</div>`);
-      } else if (allActiveDone) {
-        alerts.push(`<div class="alert-box alert-ok">All active tasks are complete for today.</div>`);
-      } else if (schedule.totalWindow <= 0) {
-        alerts.push(`<div class="alert-box alert-warn">You’ve reached your hard stop. Edit Remaining start if you’re planning ahead or checking off earlier work.</div>`);
-      } else {
-        if (schedule.fixedConflict) {
-          alerts.push(`<div class="alert-box alert-danger">Fixed commitments overlap. Check their times.</div>`);
-        }
-        if (schedule.overflowTasks.length > 0) {
-          alerts.push(`<div class="alert-box alert-danger"><strong>Capacity check:</strong> ${schedule.overflowTasks.length} active task(s) need a different slot, dependency, or scope before your protected <strong>${escapeHtml(state.endTime)}</strong> hard stop. Shorten, split, or postpone below instead of extending your workday.</div>`);
-        }
-        if (p1Tasks.length > 3) {
-          alerts.push(`<div class="alert-box alert-warn"><strong>Priority check:</strong> You have ${p1Tasks.length} P1 tasks. Capping P1s at 1–3 protects focus and reduces overwhelm.</div>`);
-        }
-        if (alerts.length === 0) {
-          alerts.push(`<div class="alert-box alert-ok">Schedule fits cleanly inside <strong>${fromMinutes(schedule.startMin)}–${escapeHtml(state.endTime)}</strong> with breaks and transitions included.</div>`);
-        }
-      }
-      document.getElementById("capacityAlert").innerHTML = alerts.join("");
+      document.getElementById("capacityAlert").innerHTML =
+        capacityAlerts(schedule, p1Tasks.length);
 
       document.getElementById("timelineSummaryPill").textContent =
         `${formatMins(schedule.scheduledMinutes)} scheduled · ${formatMins(schedule.fixedMinutes)} fixed`;
@@ -1548,7 +1593,7 @@
 
     function setManualStartTime(plan, hhmm) {
       plan.startTime = hhmm;
-      plan.manualStart = true;
+      // Override previous checkmarks only. Later completions use the clock again.
       for (const task of plan.tasks || []) delete task.completedAt;
     }
 
@@ -1624,7 +1669,6 @@
 
     document.getElementById("startTimeInput").addEventListener("change", (e) => {
       if (e.target.value) {
-        // A manually confirmed remaining start supersedes the local clock across later checkmarks.
         setManualStartTime(state, e.target.value);
         render();
       }
