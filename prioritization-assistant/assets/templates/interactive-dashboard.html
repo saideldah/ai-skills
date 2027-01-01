@@ -628,7 +628,7 @@
 
     <section class="card controls-strip" aria-label="Availability and commitments">
       <div class="field">
-        <label for="startTimeInput">Start Time</label>
+        <label for="startTimeInput">Remaining start</label>
         <input id="startTimeInput" type="time" />
       </div>
       <div class="field">
@@ -860,11 +860,20 @@
       const copy = plan && typeof plan === "object" ? plan : {};
       return {
         ...copy,
-        tasks: Array.isArray(copy.tasks) ? copy.tasks : [],
-        commitments: Array.isArray(copy.commitments) ? copy.commitments : [],
+        tasks: (Array.isArray(copy.tasks) ? copy.tasks : []).map(task => ({
+          ...task,
+          id: String(task.id),
+          dependsOn: (Array.isArray(task.dependsOn) ? task.dependsOn : []).map(String)
+        })),
+        commitments: (Array.isArray(copy.commitments) ? copy.commitments : []).map(block => ({ ...block, id: String(block.id) })),
+        nextAction: copy.nextAction && { ...copy.nextAction, taskId: String(copy.nextAction.taskId) },
         nonNegotiables: Array.isArray(copy.nonNegotiables) ? copy.nonNegotiables : [],
         topOutcomes: Array.isArray(copy.topOutcomes) ? copy.topOutcomes : []
       };
+    }
+
+    function isPostponed(task) {
+      return !task.completed && (task.postponed || task.priority === "P4");
     }
 
     function parseIdNumber(item) {
@@ -925,8 +934,10 @@
 
     function buildSchedule(rawPlan) {
       const plan = normalizePlan(rawPlan);
-      const startMin = toMinutes(plan.startTime);
       const endMin = toMinutes(plan.endTime);
+      const completedTasks = plan.tasks.filter(t => t.completed);
+      const latestCompletion = Math.max(0, ...completedTasks.map(t => t.completedAt || 0));
+      const startMin = Math.max(toMinutes(plan.startTime), Math.min(endMin, latestCompletion));
       const totalWindow = Math.max(0, endMin - startMin);
 
       // Normalize and clamp fixed commitments inside [startMin, endMin]
@@ -957,8 +968,7 @@
 
       const openCapacityMinutes = gaps.reduce((sum, gap) => sum + gap.end - gap.start, 0);
       const taskById = new Map(plan.tasks.map(t => [t.id, t]));
-      const activeTasks = plan.tasks.filter(t => !t.postponed && t.priority !== "P4");
-      const completedTasks = activeTasks.filter(t => t.completed);
+      const activeTasks = plan.tasks.filter(t => !isPostponed(t));
       const pending = activeTasks.filter(t => !t.completed);
       const energy = /low|recover/i.test(plan.energy) ? "low" :
         /high/i.test(plan.energy) ? "high" : "medium";
@@ -983,7 +993,7 @@
         for (const child of dependentsById.get(task.id) || []) {
           const childLimit = effectiveDeadline(child, visiting);
           if (Number.isFinite(childLimit)) {
-            best = Math.min(best, childLimit - safeDuration(child));
+            best = Math.min(best, childLimit - safeDuration(child) - TRANSITION_MIN);
           }
         }
         visiting.delete(task.id);
@@ -1024,7 +1034,7 @@
             const labels = missingDeps.map(id => {
               const dep = taskById.get(id);
               if (!dep) return `removed task (${id})`;
-              if (dep.postponed || dep.priority === "P4") return `${dep.title} (postponed)`;
+              if (isPostponed(dep)) return `${dep.title} (postponed)`;
               if (pendingById.has(id)) return `${dep.title} (unscheduled)`;
               return dep.title;
             });
@@ -1115,17 +1125,21 @@
       const a = normalizePlan(plan);
       const b = normalizePlan(initial);
       if (a.startTime !== b.startTime || a.endTime !== b.endTime) return true;
-      const normCommit = c => `${c.id}|${c.title}|${c.start}|${c.end}|${c.category || ""}`;
-      if (a.commitments.map(normCommit).join("\n") !== b.commitments.map(normCommit).join("\n")) return true;
-      const normTask = t => `${t.id}|${t.title}|${t.priority}|${safeDuration(t)}|${Boolean(t.postponed)}|${t.earliestStart || ""}|${t.deadline || ""}|${(t.dependsOn || []).join(",")}`;
-      return a.tasks.map(normTask).join("\n") !== b.tasks.map(normTask).join("\n");
+      const normCommit = c => [c.id, c.title, c.start, c.end, c.category];
+      if (JSON.stringify(a.commitments.map(normCommit)) !== JSON.stringify(b.commitments.map(normCommit))) return true;
+      const normTask = t => [t.id, t.title, t.priority, safeDuration(t), Boolean(t.postponed),
+        t.earliestStart, t.deadline, t.dependsOn];
+      return JSON.stringify(a.tasks.map(normTask)) !== JSON.stringify(b.tasks.map(normTask));
     }
 
     function getSpotlightTask(plan, schedule) {
       const first = schedule.scheduledBlocks.find(b => b.type === "task");
       if (!first) return null;
-      const step = first.firstStep || (plan.nextAction?.taskId === first.id && plan.nextAction.step);
-      return { task: first, step: step || first.title };
+      const suggested = String(plan.nextAction?.taskId) === first.id ? plan.nextAction.step : "";
+      const step = first.firstStep || suggested || first.title;
+      const minutes = step.match(/(\d+)\s*(?:min(?:ute)?s?|m)\b/i);
+      const fits = !minutes || Number(minutes[1]) <= safeDuration(first);
+      return { task: first, step: fits ? step : first.title };
     }
 
     function render() {
@@ -1133,7 +1147,7 @@
 
       // Header & Controls
       document.getElementById("dateLabel").textContent = state.dateLabel ? `· ${state.dateLabel}` : "";
-      document.getElementById("startTimeInput").value = state.startTime;
+      document.getElementById("startTimeInput").value = fromMinutes(schedule.startMin);
       document.getElementById("endTimeInput").value = state.endTime;
       const energyEl = document.getElementById("energySelect");
       if (![...energyEl.options].some(o => o.value === state.energy)) {
@@ -1207,8 +1221,9 @@
       capFill.style.width = `${capPct}%`;
       capFill.className = "meter-fill";
 
+      const invalidWindow = toMinutes(state.startTime) >= schedule.endMin;
       if (schedule.totalWindow <= 0) {
-        document.getElementById("capacityText").textContent = "Check start/end times";
+        document.getElementById("capacityText").textContent = invalidWindow ? "Check start/end times" : "No time left";
         capFill.classList.add("danger");
       } else if (schedule.overflowTasks.length > 0) {
         document.getElementById("capacityText").textContent =
@@ -1236,7 +1251,8 @@
       // Capacity coaching alerts (show all active warnings together)
       const alerts = [];
       if (schedule.totalWindow <= 0) {
-        alerts.push(`<div class="alert-box alert-danger">Hard stop must be later than start time to build the timeline.</div>`);
+        const message = invalidWindow ? "Hard stop must be later than start time." : "You’ve reached your hard stop.";
+        alerts.push(`<div class="alert-box alert-warn">${message}</div>`);
       } else {
         if (schedule.fixedConflict) {
           alerts.push(`<div class="alert-box alert-danger">Fixed commitments overlap. Check their times.</div>`);
@@ -1248,7 +1264,7 @@
           alerts.push(`<div class="alert-box alert-warn"><strong>Priority check:</strong> You have ${p1Tasks.length} P1 tasks. Capping P1s at 1–3 protects focus and reduces overwhelm.</div>`);
         }
         if (alerts.length === 0) {
-          alerts.push(`<div class="alert-box alert-ok">Schedule fits cleanly inside <strong>${escapeHtml(state.startTime)}–${escapeHtml(state.endTime)}</strong> with breaks and transitions included.</div>`);
+          alerts.push(`<div class="alert-box alert-ok">Schedule fits cleanly inside <strong>${fromMinutes(schedule.startMin)}–${escapeHtml(state.endTime)}</strong> with breaks and transitions included.</div>`);
         }
       }
       document.getElementById("capacityAlert").innerHTML = alerts.join("");
@@ -1334,6 +1350,8 @@
                 ${t.unscheduledReason ? `<div style="font-size:0.78rem;color:var(--danger);margin-top:2px;">${escapeHtml(t.unscheduledReason)}</div>` : ""}
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${t.dependsOn.some(id => !state.tasks.some(task => task.id === id))
+                  ? `<button type="button" class="btn btn-sm" data-action="clear-removed" data-id="${escapeHtml(t.id)}">Removed prerequisites satisfied</button>` : ""}
                 ${safeDuration(t) >= 60 ? `<button type="button" class="btn btn-sm" data-action="split" data-id="${escapeHtml(t.id)}">Split</button>` : ""}
                 ${safeDuration(t) >= 30 ? `<button type="button" class="btn btn-sm" data-action="shrink" data-id="${escapeHtml(t.id)}">-15m</button>` : ""}
                 <button type="button" class="btn btn-sm" data-action="postpone" data-id="${escapeHtml(t.id)}">Postpone</button>
@@ -1368,7 +1386,7 @@
       }).join("");
 
       // Postpone / Defer List
-      const postponed = (state.tasks || []).filter(t => t.postponed || t.priority === "P4");
+      const postponed = state.tasks.filter(isPostponed);
       document.getElementById("postponeCount").textContent = String(postponed.length);
       document.getElementById("postponeList").innerHTML = postponed.length
         ? postponed.map(t => `
@@ -1401,15 +1419,19 @@
       const removed = original.tasks.filter(t => !plan.tasks.some(item => item.id === t.id));
       const changes = plan.tasks.flatMap(t => {
         const before = original.tasks.find(item => item.id === t.id);
-        if (!before) return [`Added: ${t.title} (${safeDuration(t)}m)`];
+        if (!before) return [`Added: ${t.title} (${safeDuration(t)}m) [${t.id}]`];
         const diffs = [];
         if (before.duration !== t.duration) diffs.push(`${t.title}: ${safeDuration(before)}m → ${safeDuration(t)}m`);
         if (before.priority !== t.priority) diffs.push(`${t.title}: ${before.priority} → ${t.priority}`);
-        const wasParked = Boolean(before.postponed || before.priority === "P4");
-        const isParked = Boolean(t.postponed || t.priority === "P4");
+        const wasParked = isPostponed(before);
+        const isParked = isPostponed(t);
         if (!wasParked && isParked) diffs.push(`Postponed: ${t.title}`);
         if (wasParked && !isParked) diffs.push(`Restored: ${t.title}`);
-        return diffs;
+        if (before.title !== t.title) diffs.push(`Renamed: ${before.title} → ${t.title}`);
+        if (JSON.stringify(before.dependsOn) !== JSON.stringify(t.dependsOn)) {
+          diffs.push(`Prerequisites for ${t.title}: ${t.dependsOn.join(", ") || "none"}`);
+        }
+        return diffs.map(change => `${change} [${t.id}]`);
       });
       const addedCommits = plan.commitments
         .filter(c => !original.commitments.some(o => o.id === c.id))
@@ -1417,11 +1439,11 @@
       const removedCommits = original.commitments
         .filter(c => !plan.commitments.some(p => p.id === c.id))
         .map(c => `Removed commitment: ${c.start}-${c.end} ${c.title}`);
-      const allEdits = [...changes, ...removed.map(t => "Removed: " + t.title), ...addedCommits, ...removedCommits];
+      const allEdits = [...changes, ...removed.map(t => `Removed: ${t.title} [${t.id}]`), ...addedCommits, ...removedCommits];
 
       const lines = [
         `Please revise my daily plan based on these updates:`,
-        `- Window: ${plan.startTime}–${plan.endTime} (original: ${original.startTime}–${original.endTime})`,
+        `- Window: ${fromMinutes(schedule.startMin)}–${plan.endTime} (original: ${original.startTime}–${original.endTime})`,
         `- Edits: ${allEdits.join("; ") || "None"}`,
         `- Unscheduled time: ${previous.overflowTasks.reduce((sum, t) => sum + safeDuration(t), 0)}m → ${schedule.overflowTasks.reduce((sum, t) => sum + safeDuration(t), 0)}m`,
         `- Protected: ${plan.nonNegotiables.join("; ") || "None"}`,
@@ -1443,7 +1465,7 @@
       if (schedule.overflowTasks.length > 0) {
         lines.push(`- Unscheduled: ${schedule.overflowTasks.map(t => `${t.title} (${safeDuration(t)}m${t.unscheduledReason ? ` — ${t.unscheduledReason}` : ""})`).join("; ")}`);
       }
-      const postponed = plan.tasks.filter(t => t.postponed || t.priority === "P4");
+      const postponed = plan.tasks.filter(isPostponed);
       lines.push(`- Postponed / P4 (${postponed.length}): ${postponed.map(t => t.title).join("; ") || "None"}`);
       lines.push(`- Fixed commitments: ${plan.commitments.map(c => `${c.start}-${c.end} ${c.title}`).join("; ") || "None"}`);
       lines.push(`Please keep my ${plan.endTime} hard stop, explain trade-offs, and highlight my next immediate action.`);
@@ -1451,23 +1473,24 @@
     }
 
     function removeTaskById(plan, id) {
-      plan.tasks = (plan.tasks || []).filter(t => t.id !== id);
-      for (const other of plan.tasks) {
-        if (other.dependsOn) {
-          other.dependsOn = other.dependsOn.filter(depId => depId !== id);
-        }
-      }
+      // Removing work from the plan does not satisfy its dependents.
+      plan.tasks = plan.tasks.filter(t => String(t.id) !== String(id));
+    }
+
+    function clearRemovedPrerequisites(plan, task) {
+      const remaining = new Set(plan.tasks.map(t => t.id));
+      task.dependsOn = task.dependsOn.filter(id => remaining.has(id));
     }
 
     function splitTaskById(plan, id, allocId) {
       const tasks = plan.tasks || [];
       const task = tasks.find(t => t.id === id);
-      if (!task) return null;
+      if (!task || safeDuration(task) < 60 || task.completed) return null;
       const halfA = Math.max(15, Math.ceil((safeDuration(task) / 2) / 5) * 5);
       const halfB = Math.max(15, safeDuration(task) - halfA);
-      const baseTitle = task.title.replace(/\s*\(Part \d+\)$/, "");
+      task.splitGroup ??= task.id;
+      task.baseTitle ??= task.title;
       task.duration = halfA;
-      task.title = `${baseTitle} (Part 1)`;
       const idx = tasks.indexOf(task);
       const secondId = allocId();
       for (const other of tasks) {
@@ -1477,13 +1500,25 @@
         ...deepClone(task),
         id: secondId,
         dependsOn: [task.id],
-        title: `${baseTitle} (Part 2)`,
         firstStep: "Resume where you stopped",
         duration: halfB,
         completed: false
       };
       tasks.splice(idx + 1, 0, second);
+      const parts = tasks.filter(t => t.splitGroup === task.splitGroup);
+      parts.forEach((part, index) => {
+        part.title = `${part.baseTitle} (Part ${index + 1})`;
+      });
       return second;
+    }
+
+    function setCompleted(task, completed, now = new Date()) {
+      task.completed = completed;
+      if (completed) {
+        task.completedAt = now.getHours() * 60 + now.getMinutes();
+      } else {
+        delete task.completedAt;
+      }
     }
 
     // Event delegation for task & commitment actions
@@ -1512,6 +1547,8 @@
         }
       } else if (action === "remove") {
         removeTaskById(state, id);
+      } else if (action === "clear-removed") {
+        clearRemovedPrerequisites(state, task);
       } else if (action === "shrink") {
         task.duration = Math.max(15, task.duration - 15);
         task.durationSource = "fact";
@@ -1530,7 +1567,7 @@
       if (!task) return;
 
       if (action === "toggle") {
-        task.completed = el.checked;
+        setCompleted(task, el.checked);
       } else if (action === "priority") {
         task.priority = el.value;
         task.quadrant = quadrantForPriority(el.value, task.quadrant);
@@ -1549,13 +1586,18 @@
       const id = e.currentTarget.dataset.taskId;
       const task = state.tasks.find(t => t.id === id);
       if (task) {
-        task.completed = true;
+        setCompleted(task, true);
         render();
       }
     });
 
     document.getElementById("startTimeInput").addEventListener("change", (e) => {
-      if (e.target.value) { state.startTime = e.target.value; render(); }
+      if (e.target.value) {
+        // A manually confirmed remaining start supersedes the local clock.
+        state.startTime = e.target.value;
+        for (const task of state.tasks) delete task.completedAt;
+        render();
+      }
     });
     document.getElementById("endTimeInput").addEventListener("change", (e) => {
       if (e.target.value) { state.endTime = e.target.value; render(); }
@@ -1605,7 +1647,7 @@
         energyFit: category === "deep" ? "high" : "low",
         quadrant: quadrantForPriority(priority),
         rationale: "Added by user during planning [fact].",
-        firstStep: firstStep || `Start "${title}" (10m)`,
+        firstStep: firstStep || `Start "${title}" (${Math.min(10, duration)}m)`,
         completed: false,
         postponed: priority === "P4"
       });

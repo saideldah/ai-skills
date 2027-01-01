@@ -19,11 +19,14 @@ const {
   buildRevisionSummary,
   hasStructuralEdits,
   removeTaskById,
+  clearRemovedPrerequisites,
+  setCompleted,
+  normalizePlan,
   splitTaskById,
   formatMins
 } = runInNewContext(
   pureScript +
-  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, splitTaskById, formatMins })"
+  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, normalizePlan, splitTaskById, formatMins })"
 );
 
 const draft = { id: "draft", title: "Draft", priority: "P1", duration: 60, energyFit: "high" };
@@ -105,14 +108,20 @@ test("prerequisites inherit tighter dependent deadlines and priorities instead o
   assert.ok(sendBlock.endMin <= 630);
 });
 
-test("removing a prerequisite cleans dependsOn so dependents stay schedulable, and splitting fits fragmented gaps", () => {
+test("removing a prerequisite blocks dependents until explicitly cleared", () => {
   const day = JSON.parse(JSON.stringify(INITIAL_PLAN));
   removeTaskById(day, "t1");
   const t2 = day.tasks.find(t => t.id === "t2");
-  assert.deepEqual(Array.from(t2.dependsOn), []);
+  assert.deepEqual(Array.from(t2.dependsOn), ["t1"]);
   const afterRemove = buildSchedule(day);
-  assert.equal(afterRemove.overflowTasks.length, 0);
+  assert.match(afterRemove.overflowTasks[0].unscheduledReason, /removed task \(t1\)/);
+  assert.notEqual(getSpotlightTask(day, afterRemove).task.id, "t2");
+  clearRemovedPrerequisites(day, t2);
+  assert.equal(buildSchedule(day).overflowTasks.length, 0);
+  assert.match(buildRevisionSummary(day, INITIAL_PLAN), /Prerequisites for .*: none \[t2\]/);
+});
 
+test("splitting fits fragmented gaps", () => {
   const fragmented = {
     startTime: "09:00",
     endTime: "12:00",
@@ -125,6 +134,88 @@ test("removing a prerequisite cleans dependsOn so dependents stay schedulable, a
   const afterSplit = buildSchedule(fragmented);
   assert.equal(afterSplit.overflowTasks.length, 0);
   assert.equal(afterSplit.scheduledBlocks.filter(b => b.type === "task").length, 2);
+});
+
+test("numeric IDs match HTML controls, dependency references and next actions", () => {
+  const day = normalizePlan({
+    ...plan,
+    commitments: [{ id: 3, start: "10:30", end: "11:00" }],
+    nextAction: { taskId: 1, step: "Write a heading" },
+    tasks: [{ ...draft, id: 1 }, { ...call, id: 2, dependsOn: [1] }]
+  });
+  assert.equal(day.commitments[0].id, "3");
+  assert.equal(day.tasks[0].id, "1");
+  assert.equal(day.tasks[1].dependsOn[0], "1");
+  const schedule = buildSchedule(day);
+  assert.equal(schedule.overflowTasks.length, 0);
+  assert.equal(getSpotlightTask(day, schedule).step, "Write a heading");
+});
+
+test("completion advances the remaining window and undo restores it", () => {
+  const day = { ...plan, tasks: [{ ...draft }, { ...call, dependsOn: ["draft"] }] };
+  setCompleted(day.tasks[0], true, new Date(2027, 0, 1, 9, 45));
+  const schedule = buildSchedule(day);
+  assert.equal(schedule.scheduledBlocks[0].startMin, 585);
+  assert.equal(schedule.remainingBuffer, 65);
+  assert.match(buildRevisionSummary(day, plan), /Window: 09:45–11:00/);
+  setCompleted(day.tasks[0], false);
+  assert.equal(buildSchedule(day).startMin, 540);
+  setCompleted(day.tasks[0], true, new Date(2027, 0, 1, 11, 30));
+  assert.equal(buildSchedule(day).remainingBuffer, 0);
+  assert.equal(buildSchedule(day).overflowTasks.length, 1);
+});
+
+test("completed prerequisites stay complete even with a postponed flag", () => {
+  const day = { ...plan, tasks: [
+    { ...draft, completed: true, postponed: true },
+    { ...call, dependsOn: ["draft"] }
+  ] };
+  const schedule = buildSchedule(day);
+  assert.equal(schedule.completedMinutes, 60);
+  assert.equal(schedule.overflowTasks.length, 0);
+  assert.match(buildRevisionSummary(day, plan), /Completed \(1\)/);
+  assert.match(buildRevisionSummary(day, plan), /Postponed \/ P4 \(0\)/);
+});
+
+test("inherited deadlines include the transition and protect the P1 when all work cannot fit", () => {
+  const day = { ...plan, tasks: [
+    { ...draft, duration: 30, priority: "P2" },
+    { id: "send", title: "Send", priority: "P1", duration: 15, dependsOn: ["draft"], deadline: "10:00" },
+    { ...call, deadline: "09:40" }
+  ] };
+  const schedule = buildSchedule(day);
+  assert.equal(schedule.overflowTasks.length, 1);
+  assert.equal(schedule.overflowTasks[0].id, "call");
+  assert.equal(schedule.scheduledBlocks[0].id, "draft");
+  assert.equal(schedule.scheduledBlocks.at(-1).id, "send");
+  assert.equal(schedule.scheduledBlocks.at(-1).endMin, 595);
+  day.tasks[2].deadline = "10:15";
+  assert.equal(buildSchedule(day).overflowTasks.length, 0);
+});
+
+test("the spotlight falls back to the task when a suggested step exceeds its block", () => {
+  const day = { ...plan, tasks: [{ ...draft, duration: 5, firstStep: "Outline (10m)" }] };
+  assert.equal(getSpotlightTask(day, buildSchedule(day)).step, "Draft");
+  day.tasks[0].duration = 10;
+  assert.equal(getSpotlightTask(day, buildSchedule(day)).step, "Outline (10m)");
+});
+
+test("repeated splits keep unique names, total duration and downstream dependencies", () => {
+  const day = { ...plan, tasks: [{ ...draft, duration: 120 }, { ...call, dependsOn: ["draft"] }] };
+  splitTaskById(day, "draft", () => "second");
+  splitTaskById(day, "draft", () => "middle");
+  const parts = day.tasks.slice(0, 3);
+  assert.deepEqual(parts.map(t => t.title), ["Draft (Part 1)", "Draft (Part 2)", "Draft (Part 3)"]);
+  assert.equal(parts.reduce((sum, t) => sum + t.duration, 0), 120);
+  assert.deepEqual(Array.from(parts[2].dependsOn), ["middle"]);
+  assert.deepEqual(day.tasks[3].dependsOn, ["second"]);
+  assert.match(buildRevisionSummary(day, plan), /Added: Draft \(Part 3\) \(60m\) \[second\]/);
+});
+
+test("structural edits distinguish IDs and titles containing separators", () => {
+  const original = { ...plan, tasks: [{ ...draft, id: "a", title: "A|B" }] };
+  const edited = { ...plan, tasks: [{ ...draft, id: "a|A", title: "B" }] };
+  assert.equal(hasStructuralEdits(edited, original), true);
 });
 
 test("postponed prerequisites and dependency cycles report clear unscheduled reasons", () => {
