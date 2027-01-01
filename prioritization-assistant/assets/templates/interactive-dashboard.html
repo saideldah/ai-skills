@@ -860,13 +860,21 @@
       const copy = plan && typeof plan === "object" ? plan : {};
       return {
         ...copy,
-        tasks: (Array.isArray(copy.tasks) ? copy.tasks : []).map(task => ({
+        tasks: (Array.isArray(copy.tasks) ? copy.tasks : []).map((task, idx) => ({
           ...task,
-          id: String(task.id),
-          dependsOn: (Array.isArray(task.dependsOn) ? task.dependsOn : []).map(String)
+          id: task?.id != null ? String(task.id) : `task-${idx + 1}`,
+          dependsOn: (Array.isArray(task?.dependsOn) ? task.dependsOn : []).map(String)
         })),
-        commitments: (Array.isArray(copy.commitments) ? copy.commitments : []).map(block => ({ ...block, id: String(block.id) })),
-        nextAction: copy.nextAction && { ...copy.nextAction, taskId: String(copy.nextAction.taskId) },
+        commitments: (Array.isArray(copy.commitments) ? copy.commitments : []).map((block, idx) => ({
+          ...block,
+          id: block?.id != null ? String(block.id) : `commit-${idx + 1}`
+        })),
+        nextAction: copy.nextAction
+          ? {
+              ...copy.nextAction,
+              ...(copy.nextAction.taskId != null ? { taskId: String(copy.nextAction.taskId) } : {})
+            }
+          : undefined,
         nonNegotiables: Array.isArray(copy.nonNegotiables) ? copy.nonNegotiables : [],
         topOutcomes: Array.isArray(copy.topOutcomes) ? copy.topOutcomes : []
       };
@@ -936,7 +944,9 @@
       const plan = normalizePlan(rawPlan);
       const endMin = toMinutes(plan.endTime);
       const completedTasks = plan.tasks.filter(t => t.completed);
-      const latestCompletion = Math.max(0, ...completedTasks.map(t => t.completedAt || 0));
+      const latestCompletion = plan.manualStart
+        ? 0
+        : Math.max(0, ...completedTasks.map(t => Number.isFinite(t.completedAt) ? t.completedAt : 0));
       const startMin = Math.max(toMinutes(plan.startTime), Math.min(endMin, latestCompletion));
       const totalWindow = Math.max(0, endMin - startMin);
 
@@ -1135,10 +1145,13 @@
     function getSpotlightTask(plan, schedule) {
       const first = schedule.scheduledBlocks.find(b => b.type === "task");
       if (!first) return null;
-      const suggested = String(plan.nextAction?.taskId) === first.id ? plan.nextAction.step : "";
+      const suggested = plan.nextAction?.taskId != null && String(plan.nextAction.taskId) === first.id
+        ? plan.nextAction.step
+        : "";
       const step = first.firstStep || suggested || first.title;
-      const minutes = step.match(/(\d+)\s*(?:min(?:ute)?s?|m)\b/i);
-      const fits = !minutes || Number(minutes[1]) <= safeDuration(first);
+      const minutes = step.match(/\(\s*(\d+)\s*(?:m|[Mm]in(?:ute)?s?)\s*\)|\b(\d+)\s*(?:-\s*)?[Mm]in(?:ute)?s?\b|\bfor\s+(\d+)\s*m\b/);
+      const stepMinutes = minutes ? Number(minutes[1] || minutes[2] || minutes[3]) : null;
+      const fits = stepMinutes == null || stepMinutes <= safeDuration(first);
       return { task: first, step: fits ? step : first.title };
     }
 
@@ -1222,8 +1235,14 @@
       capFill.className = "meter-fill";
 
       const invalidWindow = toMinutes(state.startTime) >= schedule.endMin;
-      if (schedule.totalWindow <= 0) {
-        document.getElementById("capacityText").textContent = invalidWindow ? "Check start/end times" : "No time left";
+      const allActiveDone = schedule.activeTasks.length > 0 && schedule.remainingMinutes === 0 && schedule.overflowTasks.length === 0;
+      if (invalidWindow) {
+        document.getElementById("capacityText").textContent = "Check start/end times";
+        capFill.classList.add("danger");
+      } else if (allActiveDone) {
+        document.getElementById("capacityText").textContent = "All active tasks complete";
+      } else if (schedule.totalWindow <= 0) {
+        document.getElementById("capacityText").textContent = "No time left";
         capFill.classList.add("danger");
       } else if (schedule.overflowTasks.length > 0) {
         document.getElementById("capacityText").textContent =
@@ -1250,9 +1269,12 @@
 
       // Capacity coaching alerts (show all active warnings together)
       const alerts = [];
-      if (schedule.totalWindow <= 0) {
-        const message = invalidWindow ? "Hard stop must be later than start time." : "You’ve reached your hard stop.";
-        alerts.push(`<div class="alert-box alert-warn">${message}</div>`);
+      if (invalidWindow) {
+        alerts.push(`<div class="alert-box alert-danger">Hard stop must be later than start time.</div>`);
+      } else if (allActiveDone) {
+        alerts.push(`<div class="alert-box alert-ok">All active tasks are complete for today.</div>`);
+      } else if (schedule.totalWindow <= 0) {
+        alerts.push(`<div class="alert-box alert-warn">You’ve reached your hard stop. Edit Remaining start if you’re planning ahead or checking off earlier work.</div>`);
       } else {
         if (schedule.fixedConflict) {
           alerts.push(`<div class="alert-box alert-danger">Fixed commitments overlap. Check their times.</div>`);
@@ -1478,28 +1500,31 @@
     }
 
     function clearRemovedPrerequisites(plan, task) {
-      const remaining = new Set(plan.tasks.map(t => t.id));
-      task.dependsOn = task.dependsOn.filter(id => remaining.has(id));
+      if (!task || !Array.isArray(task.dependsOn)) return;
+      const remaining = new Set((plan.tasks || []).map(t => String(t.id)));
+      task.dependsOn = task.dependsOn.filter(id => remaining.has(String(id)));
     }
 
     function splitTaskById(plan, id, allocId) {
       const tasks = plan.tasks || [];
-      const task = tasks.find(t => t.id === id);
+      const task = tasks.find(t => String(t.id) === String(id));
       if (!task || safeDuration(task) < 60 || task.completed) return null;
       const halfA = Math.max(15, Math.ceil((safeDuration(task) / 2) / 5) * 5);
       const halfB = Math.max(15, safeDuration(task) - halfA);
-      task.splitGroup ??= task.id;
+      task.splitGroup ??= String(task.id);
       task.baseTitle ??= task.title;
       task.duration = halfA;
       const idx = tasks.indexOf(task);
-      const secondId = allocId();
+      const secondId = String(allocId());
       for (const other of tasks) {
-        if (other.dependsOn) other.dependsOn = other.dependsOn.map(depId => depId === task.id ? secondId : depId);
+        if (Array.isArray(other.dependsOn)) {
+          other.dependsOn = other.dependsOn.map(depId => String(depId) === String(task.id) ? secondId : depId);
+        }
       }
       const second = {
         ...deepClone(task),
         id: secondId,
-        dependsOn: [task.id],
+        dependsOn: [String(task.id)],
         firstStep: "Resume where you stopped",
         duration: halfB,
         completed: false
@@ -1519,6 +1544,12 @@
       } else {
         delete task.completedAt;
       }
+    }
+
+    function setManualStartTime(plan, hhmm) {
+      plan.startTime = hhmm;
+      plan.manualStart = true;
+      for (const task of plan.tasks || []) delete task.completedAt;
     }
 
     // Event delegation for task & commitment actions
@@ -1593,9 +1624,8 @@
 
     document.getElementById("startTimeInput").addEventListener("change", (e) => {
       if (e.target.value) {
-        // A manually confirmed remaining start supersedes the local clock.
-        state.startTime = e.target.value;
-        for (const task of state.tasks) delete task.completedAt;
+        // A manually confirmed remaining start supersedes the local clock across later checkmarks.
+        setManualStartTime(state, e.target.value);
         render();
       }
     });
@@ -1643,6 +1673,7 @@
         priority,
         category,
         duration,
+        dependsOn: [],
         durationSource: "fact",
         energyFit: category === "deep" ? "high" : "low",
         quadrant: quadrantForPriority(priority),

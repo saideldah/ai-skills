@@ -21,12 +21,13 @@ const {
   removeTaskById,
   clearRemovedPrerequisites,
   setCompleted,
+  setManualStartTime,
   normalizePlan,
   splitTaskById,
   formatMins
 } = runInNewContext(
   pureScript +
-  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, normalizePlan, splitTaskById, formatMins })"
+  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, setManualStartTime, normalizePlan, splitTaskById, formatMins })"
 );
 
 const draft = { id: "draft", title: "Draft", priority: "P1", duration: 60, energyFit: "high" };
@@ -198,6 +199,60 @@ test("the spotlight falls back to the task when a suggested step exceeds its blo
   assert.equal(getSpotlightTask(day, buildSchedule(day)).step, "Draft");
   day.tasks[0].duration = 10;
   assert.equal(getSpotlightTask(day, buildSchedule(day)).step, "Outline (10m)");
+
+  const unitsDay = {
+    ...plan,
+    tasks: [
+      { ...draft, duration: 20, firstStep: "Open $50M Q3 budget sheet" },
+      { ...call, duration: 15, firstStep: "Walk 500m to the pharmacy" }
+    ]
+  };
+  assert.equal(getSpotlightTask(unitsDay, buildSchedule(unitsDay)).step, "Open $50M Q3 budget sheet");
+  unitsDay.tasks[0].completed = true;
+  assert.equal(getSpotlightTask(unitsDay, buildSchedule(unitsDay)).step, "Walk 500m to the pharmacy");
+});
+
+test("missing IDs get deterministic fallback IDs instead of 'undefined' and do not crash spotlight or diffs", () => {
+  const orig = {
+    startTime: "09:00",
+    endTime: "12:00",
+    commitments: [{ title: "Standup", start: "10:00", end: "10:30" }],
+    tasks: [{ title: "No ID task", priority: "P1", duration: 30 }]
+  };
+  const norm = normalizePlan(orig);
+  assert.equal(norm.tasks[0].id, "task-1");
+  assert.equal(norm.commitments[0].id, "commit-1");
+  assert.equal(getSpotlightTask(orig, buildSchedule(orig)).step, "No ID task");
+
+  const edited = {
+    ...orig,
+    commitments: [
+      { title: "Standup", start: "10:00", end: "10:30" },
+      { title: "Lunch", start: "11:00", end: "11:30" }
+    ]
+  };
+  assert.match(buildRevisionSummary(edited, orig), /Added commitment: 11:00-11:30 Lunch/);
+});
+
+test("a manually confirmed remaining start stays locked across subsequent checkmarks", () => {
+  const day = { ...plan, tasks: [{ ...draft, duration: 30 }, { ...call, duration: 15 }] };
+  setManualStartTime(day, "09:00");
+  setCompleted(day.tasks[0], true, new Date(2027, 0, 1, 19, 0));
+  const schedule = buildSchedule(day);
+  assert.equal(schedule.startMin, 540);
+  assert.equal(schedule.overflowTasks.length, 0);
+  assert.equal(schedule.scheduledBlocks[0].id, "call");
+});
+
+test("clearRemovedPrerequisites and splitTaskById handle missing dependsOn and numeric IDs safely", () => {
+  const solo = { tasks: [{ id: 2, title: "Solo", priority: "P1", duration: 60 }] };
+  assert.doesNotThrow(() => clearRemovedPrerequisites(solo, solo.tasks[0]));
+  const mixed = { tasks: [{ id: 1, title: "Keep", priority: "P1", duration: 30 }, { id: 2, title: "Dep", priority: "P1", duration: 60, dependsOn: ["1", "99"] }] };
+  clearRemovedPrerequisites(mixed, mixed.tasks[1]);
+  assert.deepEqual(Array.from(mixed.tasks[1].dependsOn), ["1"]);
+  const part2 = splitTaskById(mixed, "2", () => 101);
+  assert.equal(part2.id, "101");
+  assert.deepEqual(Array.from(part2.dependsOn), ["2"]);
 });
 
 test("repeated splits keep unique names, total duration and downstream dependencies", () => {
