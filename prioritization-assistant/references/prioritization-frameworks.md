@@ -16,19 +16,22 @@ Select only the 1–3 frameworks that clarify the user's current bottleneck. Lea
 | Uneven focus, fatigue, or ADHD activation friction | Energy Management + Time-Blocking | Matches cognitive demand to energy peaks; chunks work with transitions and breaks |
 | Packed calendar, hard deadlines, outdoor errands, or handoffs | Constraint-Based Planning + Time-Blocking | Anchors fixed windows, dependencies, daylight/weather limits, and prep buffers |
 
-## Seven-Dimension Qualitative Evaluation
+## Four Orthogonal Evaluation Axes & Conflict Precedence
 
-Evaluate tasks qualitatively without inventing arbitrary numeric scores (avoid formulas like `8.4/10` that imply false precision). Cite only the dimensions that meaningfully change a task's tier or slot.
+Evaluate tasks qualitatively without inventing arbitrary numeric scores (avoid formulas like `8.4/10` that imply false precision). Cite only the axes that meaningfully change a task's tier or slot.
 
-| Dimension | Question to answer | High-priority signal |
+| Axis | Question to answer | High-priority signal |
 |---|---|---|
-| **Importance** | How much does this matter beyond today? | Advances a core goal, health, relationship, or key obligation |
-| **Urgency** | What concrete harm occurs if delayed past today? | Hard deadline, penalty, missed window, or promised handoff |
-| **Impact** | How valuable is the expected outcome? | Moves the needle noticeably; creates lasting relief or momentum |
-| **Values alignment** | Does it support stated personal priorities? | Directly honors a non-negotiable or personal priority |
-| **Effort** | How much time, focus, and recovery does it take? | Right-sized for available capacity, or split into a shippable slice |
-| **Time sensitivity** | Is there a fixed time, business-hour, or daylight window? | Must happen in a specific slot regardless of rank |
-| **Dependencies** | Does it unblock other people or downstream steps? | Short completion unlocks later tasks or removes a team bottleneck |
+| **1. Values & Non-Negotiables** | Does this protect health, safety, key relationships, or stated boundaries? | Directly honors a non-negotiable, caregiving duty, recovery need, or hard stop |
+| **2. True Urgency & Blockers** | What concrete harm occurs if delayed past today? | Hard external deadline, real penalty, missed window, or unblocking another person |
+| **3. Core Impact** | How much does the outcome matter beyond today? | Advances a major goal, removes recurring friction, or creates lasting momentum |
+| **4. Execution Fit** | What effort, cognitive energy, prerequisites, or clock window does it require? | Right-sized for current energy, fits a business/daylight slot, or sequenced after prerequisites |
+
+**Conflict precedence rule (when axes collide):**
+1. **Health, safety, and stated personal non-negotiables** (including the user's hard stop).
+2. **High-consequence deadlines and critical blockers due today** (shrink scope to a minimum viable deliverable if tight).
+3. **One protected Core Impact `P1` slice** (so urgent noise never starves long-term progress completely).
+4. **Low-impact urgent requests** (shrink to a 10–15m response, batch in low energy, renegotiate, or defer).
 
 ## Priority Tiers (P1–P4)
 
@@ -67,7 +70,9 @@ Usable Focus Time = (End Time - Start Time)
 
 - **Overload rule:** If `P1 + P2 duration > Usable Focus Time`, do not cram blocks back-to-back or extend the workday. Surface the exact gap (for example, "You have 4h 15m of focus time left, but 6h 30m of tasks") and propose concrete cuts or smaller scopes.
 - **Break cadence:** Schedule a 5–15 minute break after every 45–90 minutes of focused work, plus a real meal break on full days.
-- **Estimation reality check:** Flag tasks longer than 90 minutes as candidates for splitting into distinct milestones so progress stays visible.
+- **Estimation reality check (both directions):**
+  - *Marathon blocks (`> 90m`):* Flag tasks longer than 90 minutes for splitting into 45–60m milestones with a reset break between them.
+  - *Optimism bias / ADHD time blindness (`< 20–30m` for complex work):* Gently challenge implausibly short estimates on heavy deliverables (e.g., *"Writing a full strategy doc usually takes more than 15m—want to time-box 20m just for the rough outline, or reserve 60m?"*).
 
 ## Thoughtful Coaching Behavior
 

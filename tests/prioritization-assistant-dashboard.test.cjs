@@ -19,6 +19,9 @@ const {
   getSpotlightTask,
   buildRevisionSummary,
   hasStructuralEdits,
+  computeTopOutcomes,
+  quadrantForPriority,
+  serializePlanForHtml,
   removeTaskById,
   clearRemovedPrerequisites,
   setCompleted,
@@ -27,10 +30,11 @@ const {
   stepDurationMinutes,
   normalizePlan,
   splitTaskById,
+  fromMinutes,
   formatMins
 } = runInNewContext(
   pureScript +
-  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, capacityAlerts, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, removeTaskById, clearRemovedPrerequisites, setCompleted, setAutoAdvanceClock, setManualStartTime, stepDurationMinutes, normalizePlan, splitTaskById, formatMins })"
+  "\n({ INITIAL_PLAN, INITIAL_STATE, buildSchedule, capacityAlerts, getSpotlightTask, buildRevisionSummary, hasStructuralEdits, computeTopOutcomes, quadrantForPriority, serializePlanForHtml, removeTaskById, clearRemovedPrerequisites, setCompleted, setAutoAdvanceClock, setManualStartTime, stepDurationMinutes, normalizePlan, splitTaskById, fromMinutes, formatMins })"
 );
 
 const draft = { id: "draft", title: "Draft", priority: "P1", duration: 60, energyFit: "high" };
@@ -437,4 +441,322 @@ test("revision includes all edit types, unscheduled delta, and no literal undefi
   assert.match(summary2, /Call: P2 → P1/);
   assert.match(summary2, /Added commitment: 10:00-10:30 Sync/);
   assert.doesNotMatch(summary2, /\bundefined\b/);
+});
+
+test("low-priority tasks with intra-day deadlines never evict unconstrained P1 tasks when overloaded", () => {
+  const overloaded = {
+    startTime: "14:00",
+    endTime: "16:00",
+    tasks: [
+      { id: "p1_goal", title: "Submit fellowship application", priority: "P1", duration: 90, energyFit: "high" },
+      { id: "p3_survey", title: "Optional snack survey", priority: "P3", duration: 40, deadline: "15:45", energyFit: "low" }
+    ]
+  };
+  const schedule = buildSchedule(overloaded);
+  const scheduledIds = Array.from(schedule.scheduledBlocks.filter(b => b.type === "task"), b => b.id);
+  assert.deepEqual(scheduledIds, ["p1_goal"]);
+  assert.equal(schedule.overflowTasks.length, 1);
+  assert.equal(schedule.overflowTasks[0].id, "p3_survey");
+  assert.equal(getSpotlightTask(overloaded, schedule).task.id, "p1_goal");
+});
+
+test("fan-in prerequisites and gap-constrained P1s are protected against lower-priority deadlines", () => {
+  const fanIn = {
+    startTime: "09:00",
+    endTime: "12:00",
+    tasks: [
+      { id: "a", title: "Prereq A", priority: "P2", duration: 40 },
+      { id: "b", title: "Prereq B", priority: "P2", duration: 40 },
+      { id: "c", title: "Release", priority: "P1", duration: 20, deadline: "11:00", dependsOn: ["a", "b"] },
+      { id: "x", title: "Optional Survey", priority: "P3", duration: 30, deadline: "10:15" }
+    ]
+  };
+  const fanInSchedule = buildSchedule(fanIn);
+  assert.deepEqual(Array.from(fanInSchedule.overflowTasks, t => t.id), ["x"]);
+  const releaseBlock = fanInSchedule.scheduledBlocks.find(b => b.id === "c");
+  assert.ok(releaseBlock && releaseBlock.endMin <= 660);
+
+  // Gap-constrained P1 (45m only fits 09:00-10:00) coexists with P2 (20m due 11:20, fits 11:00-11:30)
+  const gapConstrained = {
+    startTime: "09:00",
+    endTime: "11:30",
+    commitments: [{ id: "m1", title: "Sync", start: "10:00", end: "11:00" }],
+    tasks: [
+      { id: "deep_p1", title: "Deep P1", priority: "P1", duration: 45 },
+      { id: "quick_p2", title: "Quick P2", priority: "P2", duration: 20, deadline: "11:20" }
+    ]
+  };
+  const gapSchedule = buildSchedule(gapConstrained);
+  assert.equal(gapSchedule.overflowTasks.length, 0);
+  assert.deepEqual(
+    Array.from(gapSchedule.scheduledBlocks.filter(b => b.type === "task"), b => b.id),
+    ["deep_p1", "quick_p2"]
+  );
+});
+
+test("checking off tasks on a different date or Tomorrow-labeled plan does not collapse the schedule", () => {
+  const datedTomorrow = {
+    planDate: "2027-01-02",
+    dateLabel: "Saturday, Jan 2",
+    startTime: "09:00",
+    endTime: "17:00",
+    tasks: [
+      { id: "prep", title: "Prep tonight", priority: "P2", duration: 15 },
+      { id: "main", title: "Tomorrow P1", priority: "P1", duration: 60 }
+    ]
+  };
+  setCompleted(datedTomorrow.tasks[0], true, new Date(2027, 0, 1, 21, 30));
+  const sched1 = buildSchedule(datedTomorrow);
+  assert.equal(sched1.startMin, 540);
+  assert.equal(sched1.totalWindow, 480);
+  assert.equal(sched1.overflowTasks.length, 0);
+
+  const labeledTomorrow = {
+    dateLabel: "Tomorrow",
+    startTime: "09:00",
+    endTime: "17:00",
+    tasks: [
+      { id: "prep2", title: "Prep tonight", priority: "P2", duration: 15 },
+      { id: "main2", title: "Tomorrow P1", priority: "P1", duration: 60 }
+    ]
+  };
+  setCompleted(labeledTomorrow.tasks[0], true, new Date(2027, 0, 1, 22, 0));
+  const sched2 = buildSchedule(labeledTomorrow);
+  assert.equal(sched2.startMin, 540);
+  assert.equal(sched2.overflowTasks.length, 0);
+});
+
+test("midnight (00:00) and evening overnight windows schedule cleanly while daytime reversed windows fail", () => {
+  const eveningToMidnight = buildSchedule({
+    startTime: "18:00",
+    endTime: "00:00",
+    tasks: [{ id: "study", title: "Evening study", priority: "P1", duration: 90, deadline: "00:00" }]
+  });
+  assert.equal(eveningToMidnight.invalidWindow, false);
+  assert.equal(eveningToMidnight.totalWindow, 360);
+  assert.equal(eveningToMidnight.overflowTasks.length, 0);
+
+  const nightShift = buildSchedule({
+    startTime: "22:00",
+    endTime: "02:00",
+    commitments: [{ id: "brk", title: "Midnight Reset", start: "00:30", end: "01:00", category: "break" }],
+    tasks: [
+      { id: "deploy", title: "Deploy", priority: "P1", duration: 60 },
+      { id: "verify", title: "Verify", priority: "P1", duration: 30, earliestStart: "01:00", deadline: "01:45" }
+    ]
+  });
+  assert.equal(nightShift.invalidWindow, false);
+  assert.equal(nightShift.totalWindow, 240);
+  assert.equal(nightShift.overflowTasks.length, 0);
+  const verifyBlock = nightShift.scheduledBlocks.find(b => b.id === "verify");
+  assert.equal(fromMinutes(verifyBlock.startMin), "01:00");
+  assert.equal(fromMinutes(verifyBlock.endMin), "01:30");
+
+  const daytimeTypo = buildSchedule({ startTime: "14:00", endTime: "13:00", tasks: [draft] });
+  assert.equal(daytimeTypo.invalidWindow, true);
+});
+
+test("schema normalization handles missing endTime, HH:MM:SS, string durations, lowercase priority, and </script> escaping", () => {
+  const partial = {
+    startTime: "09:00:00",
+    tasks: [
+      { id: "s1", title: "String duration", priority: "p1", duration: "45m" },
+      { id: "s2", title: "Hour minute string", priority: "p2", duration: "1h 15m", deadline: "16:30:00" }
+    ]
+  };
+  const sched = buildSchedule(partial);
+  assert.equal(sched.invalidWindow, false);
+  assert.equal(sched.overflowTasks.length, 0);
+  assert.equal(sched.scheduledMinutes, 120);
+  const rev = buildRevisionSummary(partial, partial);
+  assert.doesNotMatch(rev, /\bundefined\b/);
+  assert.match(rev, /Window: 09:00–17:00/);
+
+  // Verify </script> inside task text cannot break inline HTML <script> parsing when serialized via serializePlanForHtml
+  const dangerousPlan = {
+    startTime: "09:00",
+    endTime: "17:00",
+    tasks: [{ id: "xss", title: "Fix </script> escaping in template", priority: "P1", duration: 30 }]
+  };
+  const injectedHtml = html.replace(
+    /\/\/ === BEGIN INITIAL_PLAN ===[\s\S]*?\/\/ === END INITIAL_PLAN ===/,
+    `const INITIAL_PLAN = ${serializePlanForHtml(dangerousPlan)};`
+  );
+  const extracted = injectedHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(() => new Script(extracted));
+  const parsedTitle = runInNewContext(
+    extracted.slice(0, extracted.indexOf("// Event delegation")) + "\nINITIAL_PLAN.tasks[0].title"
+  );
+  assert.equal(parsedTitle, "Fix </script> escaping in template");
+});
+
+test("low-energy selection promotes lighter ready work safely and mixed energy phrases parse morning peaks", () => {
+  const lowInitial = { ...JSON.parse(JSON.stringify(INITIAL_PLAN)), energy: "Low / scattered" };
+  const lowSched = buildSchedule(lowInitial);
+  assert.equal(lowSched.overflowTasks.length, 0);
+  assert.equal(lowSched.scheduledBlocks.find(b => b.type === "task").id, "t4");
+
+  const morningMixed = buildSchedule({
+    startTime: "09:00",
+    endTime: "12:00",
+    energy: "High in morning, low after 15:00",
+    tasks: [
+      { id: "deep", title: "Deep", priority: "P1", duration: 45, energyFit: "high" },
+      { id: "admin", title: "Admin", priority: "P1", duration: 30, energyFit: "low" }
+    ]
+  });
+  assert.equal(morningMixed.scheduledBlocks[0].id, "deep");
+
+  const afternoonMixed = buildSchedule({
+    startTime: "15:30",
+    endTime: "17:00",
+    energy: "High in morning, low after 15:00",
+    tasks: [
+      { id: "deep", title: "Deep", priority: "P1", duration: 45, energyFit: "high" },
+      { id: "admin", title: "Admin", priority: "P1", duration: 30, energyFit: "low" }
+    ]
+  });
+  assert.equal(afternoonMixed.scheduledBlocks[0].id, "admin");
+});
+
+test("explicit nonNegotiables time ranges block work and deleted anchors surface boundary warnings", () => {
+  const soccerDay = {
+    startTime: "15:00",
+    endTime: "18:00",
+    nonNegotiables: ["16:30–17:30 Kid's soccer game"],
+    commitments: [],
+    tasks: [
+      { id: "deck", title: "Forecast Deck", priority: "P1", duration: 120 },
+      { id: "call_mom", title: "Call parent", priority: "P1", duration: 30 }
+    ]
+  };
+  const sched = buildSchedule(soccerDay);
+  assert.ok(sched.scheduledBlocks.some(b => b.type === "commitment" && b.startMin === 990 && b.endMin === 1050));
+  assert.deepEqual(Array.from(sched.scheduledBlocks.filter(b => b.type === "task"), b => b.id), ["call_mom"]);
+  assert.match(sched.overflowTasks[0].unscheduledReason, /split to fit/i);
+
+  const missingLunch = JSON.parse(JSON.stringify(INITIAL_PLAN));
+  missingLunch.commitments = missingLunch.commitments.filter(c => c.id !== "c2");
+  const lunchSched = buildSchedule(missingLunch);
+  assert.equal(lunchSched.unbackedNonNegotiables.length, 1);
+  assert.match(capacityAlerts(lunchSched, 3), /Protected boundary check/);
+});
+
+test("30-55m tasks split cleanly, P3 quadrant round-trips, >90m blocks warn, and topOutcomes track completion", () => {
+  const day = JSON.parse(JSON.stringify(INITIAL_PLAN));
+  const second = splitTaskById(day, "t3", () => "t3_part2");
+  assert.ok(second);
+  assert.equal(day.tasks.find(t => t.id === "t3").duration + second.duration, 45);
+
+  assert.equal(quadrantForPriority("P3", "important-not-urgent"), "important-not-urgent");
+  assert.equal(quadrantForPriority("P3", "urgent-not-important"), "urgent-not-important");
+
+  const marathonSched = buildSchedule({
+    startTime: "09:00",
+    endTime: "14:00",
+    tasks: [{ id: "m", title: "Marathon", priority: "P1", duration: 150 }]
+  });
+  assert.match(capacityAlerts(marathonSched, 1), /Break check/);
+
+  // Outcomes cross off as matching tasks complete and stay preserved across minor duration tweaks
+  const tweaked = JSON.parse(JSON.stringify(INITIAL_PLAN));
+  tweaked.tasks.find(t => t.id === "t4").duration = 20;
+  let outcomes = computeTopOutcomes(tweaked, buildSchedule(tweaked), INITIAL_STATE);
+  assert.equal(outcomes[0].text, "Finish and send client proposal before 16:00");
+  assert.equal(outcomes[0].done, false);
+
+  tweaked.tasks.find(t => t.id === "t1").completed = true;
+  outcomes = computeTopOutcomes(tweaked, buildSchedule(tweaked), INITIAL_STATE);
+  assert.equal(outcomes[0].done, false); // t2 still incomplete
+
+  tweaked.tasks.find(t => t.id === "t2").completed = true;
+  outcomes = computeTopOutcomes(tweaked, buildSchedule(tweaked), INITIAL_STATE);
+  assert.equal(outcomes[0].done, true); // both t1 and t2 complete
+});
+
+test("DOM runtime supports two-stage first-step completion, persistence, undo, deadline clearing, and Escape modal close", () => {
+  const elements = new Map();
+  const docListeners = {};
+  const storage = new Map();
+  const makeEl = (id) => ({
+    id,
+    value: "",
+    textContent: "",
+    innerHTML: "",
+    checked: true,
+    className: "",
+    style: { display: "none", width: "0%" },
+    dataset: {},
+    options: [],
+    attributes: {},
+    listeners: {},
+    focused: false,
+    classList: {
+      classes: new Set(),
+      add(c) { this.classes.add(c); },
+      remove(c) { this.classes.delete(c); },
+      contains(c) { return this.classes.has(c); },
+      toggle(c, force) {
+        const next = force !== undefined ? force : !this.classes.has(c);
+        if (next) this.classes.add(c); else this.classes.delete(c);
+        return next;
+      }
+    },
+    setAttribute(k, v) { this.attributes[k] = v; },
+    appendChild(child) { this.options.push(child); },
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+    focus() { this.focused = true; },
+    select() {}
+  });
+  const document = {
+    body: makeEl("body"),
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, makeEl(id));
+      return elements.get(id);
+    },
+    createElement(tag) { return makeEl(tag); },
+    addEventListener(type, fn) { docListeners[type] = fn; },
+    execCommand() {}
+  };
+  const localStorage = {
+    getItem(k) { return storage.has(k) ? storage.get(k) : null; },
+    setItem(k, v) { storage.set(k, String(v)); }
+  };
+
+  const ctx = {
+    document,
+    localStorage,
+    navigator: {},
+    Date, Math, JSON, Number, String, Boolean, Array, Object, Set, Map, RegExp, parseInt, Infinity, isNaN
+  };
+  runInNewContext(script + "\n;globalThis.__getState = () => state;", ctx);
+
+  // 1. Two-stage firstStep completion does not complete the full 45m block prematurely
+  const stepBtn = elements.get("completeStepBtn");
+  assert.equal(stepBtn.style.display, "inline-flex");
+  stepBtn.listeners.click({ currentTarget: stepBtn });
+  assert.equal(ctx.__getState().tasks[0].firstStepDone, true);
+  assert.equal(ctx.__getState().tasks[0].completed, false);
+  assert.match(elements.get("nextActionText").textContent, /In progress:/);
+  assert.equal(stepBtn.style.display, "none");
+
+  // 2. Remove task -> Undo restores it and persists to localStorage
+  const countBefore = ctx.__getState().tasks.length;
+  docListeners.click({ target: { closest: () => ({ dataset: { action: "remove", id: "t4" } }) } });
+  assert.equal(ctx.__getState().tasks.length, countBefore - 1);
+  assert.match(elements.get("undoBanner").innerHTML, /Removed task/);
+  docListeners.click({ target: { closest: () => ({ dataset: { action: "undo-last" } }) } });
+  assert.equal(ctx.__getState().tasks.length, countBefore);
+  assert.ok(storage.size > 0);
+
+  // 3. Clear deadline inline
+  assert.equal(ctx.__getState().tasks[0].deadline, "16:00");
+  docListeners.click({ target: { closest: () => ({ dataset: { action: "clear-deadline", id: "t1" } }) } });
+  assert.equal(ctx.__getState().tasks[0].deadline, undefined);
+
+  // 4. Open modal & close with Escape
+  elements.get("reviseBtn").listeners.click();
+  assert.equal(elements.get("reviseModal").classList.contains("open"), true);
+  docListeners.keydown({ key: "Escape" });
+  assert.equal(elements.get("reviseModal").classList.contains("open"), false);
 });

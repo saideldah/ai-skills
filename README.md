@@ -120,10 +120,10 @@ Try one of these prompts:
 - **`idea-stress-test`**:
   - “Grill me on my pricing plan.”
 - **`prioritization-assistant`**:
-  - “Light. I have 10 minutes and low energy. Help me start my report.”
-  - “Advanced. Plan my day from 9 to 5 around two meetings and a hard stop at 5pm.”
+  - “I have 10 minutes and low energy. Help me start my report.”
+  - “Time-block my day from 9 to 5 around two meetings and a hard stop at 5pm.”
   - “Review this month and pick one priority for next month.”
-  - “Advanced monthly review. I have four free evenings next month. Help me choose milestones.”
+  - “I have four free evenings next month—help me map realistic monthly milestones.”
   - “I'm overwhelmed and stuck—help me pick my top 3 priorities and give me one tiny next step.”
   - “My morning ran 90 minutes behind and my energy crashed. Replan my afternoon without extending past 17:00.”
   - “Let's do a quick end-of-day reflection and decide what carries into tomorrow.”

@@ -24,6 +24,7 @@ Reality beats the morning plan. Respond calmly, without judgment, and recalculat
 | **Energy crash / brain fog** | Swap deep work out of the current slot; move low-energy admin, a 15m restorative break, or a 10m micro-step into now; protect one realistic P1 slice if energy rebounds | "Let's batch two 10m admin wins after a 15m reset." |
 | **Finished a task early** | Celebrate the win and offer three calm options instead of auto-cramming: (1) pull in one fitting P2/P3 task, (2) invest in a longer break/buffer, or (3) finish earlier | "You won back 35 minutes. Want to knock out one quick P2, keep the breathing room, or wrap up early?" |
 | **Availability shrank** | Recalculate remaining capacity immediately; narrow to the single highest-value outcome that fits cleanly before the new stop time | "With 90 minutes left, finishing only P1 #1 cleanly beats half-starting three tasks." |
+| **Over-constrained P1 collision** *(P1s + fixed blocks exceed remaining time after all P2/P3s are cut)* | Do not silently drop a P1 or extend the hard stop; state the exact minute deficit and offer three concrete choices: (1) ship a minimum viable slice/handoff, (2) renegotiate one named deadline, or (3) pick which P1 moves to tomorrow | "Even after deferring P2/P3s, your two P1s need 2h 30m in 1h 30m. Should we send a 45m v1 draft of A, ask to move B to 10am tomorrow, or defer A?" |
 
 For an Advanced schedule, format mid-day adjustments with [replan-update.md](../assets/templates/replan-update.md) (or update and re-render the live interactive dashboard when in use).
 
@@ -48,6 +49,6 @@ Extract up to 3 durable planning takeaways so tomorrow's plan starts smarter:
 - **Energy rhythm:** e.g., *"Deep work peaks 09:30–11:30; avoid heavy decisions after 15:00."*
 - **Boundary & buffer patterns:** e.g., *"Protect 15m transition after client calls; cap daily P1s at 2."*
 
-**Persistence by capability:**
-- If a writable workspace or user-approved notes location is available and the user wants persistence, save or append the reflection and preference note there (for example, `daily-plans/YYYY-MM-DD-reflection.md` or a user-specified file).
+**Persistence by capability & privacy:**
+- If a writable workspace or user-approved notes location is available and the user wants persistence, confirm the target path before writing (for example, a personal notes folder or `daily-plans/YYYY-MM-DD-reflection.md`). If the workspace is a tracked git repository and the target path is not ignored by `.gitignore`, warn the user first so personal health, energy, or family notes are never accidentally committed.
 - If no persistent storage exists (such as stateless web chat), output a compact `Carryover & Preferences` block the user can paste at the start of tomorrow's session, and state that nothing was saved externally.

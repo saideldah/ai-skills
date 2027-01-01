@@ -12,9 +12,9 @@ Open this reference to calibrate tone, inspect end-to-end flows across UI and CL
 
 ## Example Conversations
 
-### Example 1: Overloaded Workday + ADHD Overwhelm (Discovery -> Challenge -> Interactive Plan)
+### Example 1: Overloaded Workday + ADHD Overwhelm (Discovery -> Challenge -> Plan)
 
-**User:** "Advanced, build a schedule. I have way too much to do today and I'm frozen. I need to finish the client proposal, clean up my inbox, update the analytics dashboard, book a dentist appointment, prep slides for Friday's demo, fix a signup bug, and do laundry. I'm free from 9 to 5 except a 11:00–12:00 team sync and a 14:30–15:00 1:1. My brain is medium energy right now, usually best in the morning, and I really want to stop at 5pm to go for a run."
+**User:** "Build a schedule for today. I have way too much to do and I'm frozen. I need to finish the client proposal, clean up my inbox, update the analytics dashboard, book a dentist appointment, prep slides for Friday's demo, fix a signup bug, and do laundry. I'm free from 9 to 5 except an 11:00–12:00 team sync and a 14:30–15:00 1:1. My brain is medium energy right now, usually best in the morning, and I really want to stop at 5pm to go for a run."
 
 **Coach:**
 Two quick checks before scheduling.
@@ -26,32 +26,32 @@ Two quick checks before scheduling.
 **User:** "Proposal has to go out by 4pm—it's 60% done, probably 90 mins left. Signup bug is blocking QA today, maybe 45 mins. Demo slides aren't due until Friday."
 
 **Coach:**
-Start by listing the missing proposal sections. Use the first 10 minutes of the draft block.
+Start by listing the missing proposal sections. Use the first 10 minutes of `#1`.
 
-| Time | Plan |
-|---|---|
-| 09:00–09:45 | Draft proposal |
-| 09:45–09:55 | Break |
-| 09:55–10:40 | Polish and send before 16:00 |
-| 10:40–11:00 | Buffer |
-| 11:00–12:00 | Team sync |
-| 12:00–12:10 | Reset |
-| 12:10–12:20 | Book dentist (10m estimated) |
-| 12:20–13:15 | Transition and lunch |
-| 13:15–14:00 | Fix signup bug to unblock QA |
-| 14:00–14:10 | Break |
-| 14:10–14:30 | Urgent email only (20m estimated) |
-| 14:30–15:00 | 1:1 |
-| 15:00–15:15 | Start laundry (15m estimated) |
-| 15:15–17:00 | Buffer for QA follow-up or an early finish |
+| Time | Block | Duration |
+|---|---|---|
+| 09:00–09:45 | [ ] #1 Draft proposal (part 1) | 45m |
+| 09:45–09:55 | Break | 10m |
+| 09:55–10:40 | [ ] #2 Polish and send proposal before 16:00 | 45m |
+| 10:40–11:00 | Pre-meeting buffer | 20m |
+| 11:00–12:00 | Team sync | 60m |
+| 12:00–12:10 | Post-meeting reset | 10m |
+| 12:10–12:20 | [ ] #3 Book dentist | 10m [est.] |
+| 12:20–13:15 | Transition and lunch | 55m |
+| 13:15–14:00 | [ ] #4 Fix signup bug to unblock QA | 45m |
+| 14:00–14:10 | Break | 10m |
+| 14:10–14:30 | [ ] #5 Scan inbox for urgent senders only | 20m [est.] |
+| 14:30–15:00 | 1:1 | 30m |
+| 15:00–15:15 | [ ] #6 Start laundry | 15m [est.] |
+| 15:15–17:00 | Contingency buffer for QA follow-up or early finish | 105m |
 
-The proposal and bug take 135 minutes by your estimate. The three smaller tasks add about 45 minutes. Keep analytics and Friday's slides in reserve until the proposal is sent and QA can proceed.
+The proposal and bug take 135 minutes by your estimate. The three smaller tasks add about 45 minutes `[est.]`. Keep analytics (`#7`) and Friday's slides (`#8`) parked so the proposal ships before 16:00 and your 17:00 run stays protected. Reply `done 1`, `postpone 5`, or `low energy` anytime.
 
 ---
 
-### Example 2: Alternate afternoon after an interruption
+### Example 2: Alternate afternoon after an interruption (mode continues automatically)
 
-**User:** "Advanced replan. Ugh, it's already 13:30. The team sync ran 20 mins over, I got pulled into a customer call, and I haven't touched the signup bug yet. Proposal still needs 45 mins, and my energy just crashed."
+**User:** "Ugh, it's already 13:30. The team sync ran 20 mins over, I got pulled into a customer call, and I haven't touched the signup bug yet. Proposal still needs 45 mins, and my energy just crashed."
 
 **Coach:**
 No guilt—unexpected calls eat mornings. Let's reset from **13:30 to your 17:00 hard stop** (3h 30m left) without touching your 17:00 run.
@@ -71,7 +71,7 @@ No guilt—unexpected calls eat mornings. Let's reset from **13:30 to your 17:00
 
 ### Example 3: Plain CLI Session + End-of-Day Reflection (No-UI Fallback)
 
-**User (in CLI):** "Advanced, time-block my afternoon, 13:00–17:00. Tasks: write release notes, review 2 PRs, reply to billing email, organize downloads folder. Low energy today."
+**User (in CLI):** "Time-block my afternoon, 13:00–17:00. Tasks: write release notes, review 2 PRs, reply to billing email, organize downloads folder. Low energy today."
 
 **Coach:**
 Uses compact Markdown template (`daily-plan.md`):

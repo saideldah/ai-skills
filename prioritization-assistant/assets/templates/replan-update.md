@@ -8,9 +8,9 @@
 
 | Time | Block | Duration |
 |---|---|---|
-| <Start–end> | <Reset or next focus block> | <Minutes, mark estimates> |
+| <Start–end> | [ ] #<id> <Reset or next focus block> | <Minutes, mark estimates> |
 | <Start–end> | <Preserved fixed commitment> | <Minutes> |
-| <Start–end> | <Adjusted remaining block> | <Minutes, mark estimates> |
+| <Start–end> | [ ] #<id> <Adjusted remaining block> | <Minutes, mark estimates> |
 
 **Trade-offs** — <What stayed, what was shortened to a smaller slice, and what moved off today so the hard stop stays protected>
 
