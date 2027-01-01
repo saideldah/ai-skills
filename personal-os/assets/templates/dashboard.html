@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal OS</title>
+<style>
+:root {
+  --ink: #203d35; --accent: #245c4e; --quiet: #546962; --paper: #fcfaf4;
+  --line: #d7dfd6; --warm: #ac502b; --sage: #e6eee6;
+  font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper);
+}
+* { box-sizing: border-box }
+body { margin: auto; max-width: 1150px; padding: 1.1rem clamp(1rem, 4vw, 3rem) 4rem }
+header, nav, .row, .tools, .actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center }
+header, .tools, .actions { justify-content: space-between }
+header { padding-bottom: 1rem }
+h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; margin: .4rem 0 }
+h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.14 }
+h2 { font-size: 1.65rem; margin-top: 1rem }
+h3 { font-size: 1.35rem }
+button, select, input, textarea { font: inherit; color: inherit; border: 1px solid var(--line); background: white; border-radius: .55rem; padding: .5rem .75rem; max-width: 100% }
+button, summary { cursor: pointer }
+button:hover, button[aria-current] { background: var(--sage); border-color: var(--accent) }
+button.primary, button[aria-current] { background: var(--accent); color: white }
+button.link { padding: .15rem 0; border: none; text-decoration: underline; background: transparent; color: var(--accent); text-align: left }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px }
+nav { padding: .8rem 0; border-block: 1px solid var(--line); gap: .4rem }
+nav button { border-color: transparent; background: transparent; flex: none; white-space: nowrap }
+small, .muted, dt { color: var(--quiet); font-size: .9rem }
+.tools { margin: 1.25rem 0 }
+.grid, .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1rem }
+.card, .panel, details.group { border: 1px solid var(--line); border-radius: 1rem; padding: 1.15rem; background: #fff; min-width: 0 }
+.panel, details.group { margin: 1rem 0; background: var(--sage) }
+details.group { background: transparent }
+summary { font-weight: 600 }
+details.group > summary { font-size: 1.1rem }
+details[open] > summary { margin-bottom: .75rem }
+.card img { display: block; width: calc(100% + 2.3rem); max-height: 270px; margin: -1.15rem -1.15rem 1rem; border-radius: 1rem 1rem 0 0; object-fit: cover }
+.card p, dd, td, h1, h2, h3, button, summary { overflow-wrap: anywhere; white-space: pre-line }
+.card .actions { margin-top: 1rem }
+.card .row { gap: .4rem }
+.card details { margin-top: .8rem }
+.card:target { outline: 3px solid var(--warm) }
+.pill { background: var(--sage); border-radius: .5rem; padding: .15rem .5rem; font-size: .85rem }
+.warning, #error { color: #983b19; font-weight: 600 }
+dl { margin: .65rem 0 }
+dt { margin-top: .5rem }
+dd { margin: 0 }
+progress { accent-color: var(--accent); width: 100%; height: 1rem }
+table { width: 100%; border-collapse: collapse; text-align: left }
+th, td { padding: .6rem; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-weight: 550 }
+.scroll { overflow-x: auto }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(140px, 1fr)); gap: .55rem }
+.day { padding: .65rem; background: var(--paper); border-radius: .75rem }
+.block { display: block; text-align: left; width: 100%; margin-top: .4rem; border-left: 4px solid var(--accent) }
+.fixed { border-color: #b77437; background: #fcf1d8 }
+.scene { display: grid; grid-template-columns: minmax(0, 1fr) 2fr; align-items: center; gap: .75rem; margin: .7rem 0 }
+.scene .track { height: 1.1rem; background: var(--sage); border-radius: .5rem; overflow: hidden }
+.scene .track span { display: block; height: 100%; background: var(--accent) }
+.timeline { padding-left: 1.1rem; margin: 1rem 0; border-left: 3px solid var(--sage) }
+.timeline .grid { grid-template-columns: 1fr }
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; max-width: 360px }
+.heat button { padding: .25rem; font-size: .85rem }
+.heat .Done { background: var(--accent); color: white }
+.heat .Missed { background: #fae1ce }
+.heat .Rest { background: #f0eee7 }
+canvas { width: 100%; max-width: 450px; display: block; margin: auto }
+dialog { width: min(94vw, 750px); max-height: 90dvh; border: 1px solid var(--line); color: var(--ink); border-radius: 1rem; padding: 1.3rem }
+dialog::backdrop { background: #13372f66 }
+.form label { display: grid; gap: .25rem; align-content: start; min-width: 0 }
+.form .wide { grid-column: 1/-1 }
+textarea { min-height: 5rem }
+#notice { margin: .3rem 0; font-size: .9rem }
+#notice:empty { display: none }
+dialog .actions { padding-top: 1rem }
+@media (max-width: 620px) {
+  nav { flex-wrap: wrap; gap: .25rem }
+  nav button { padding: .35rem .5rem }
+  .scene { grid-template-columns: 1fr }
+  .calendar { grid-template-columns: 1fr }
+  .day { display: grid; gap: .3rem; grid-template-columns: 1fr auto }
+  .day .block { grid-column: 1/-1 }
+  .tools { align-items: stretch }
+  .tools label { display: grid; max-width: 100% }
+}
+</style>
+</head>
+<body>
+<header>
+  <div><small>Personal OS</small><h1 id="heading">Vision</h1></div>
+  <div class="row">
+    <button id="load">Import JSON</button>
+    <input id="upload" type="file" accept=".json,application/json" hidden>
+    <button id="save">Export JSON</button>
+    <button class="primary" id="add">Add</button>
+  </div>
+</header>
+<nav aria-label="Views" id="tabs"></nav>
+<p id="notice" role="status"></p>
+<div class="tools">
+  <label>Life dimension <select id="filter"></select></label>
+  <label id="period">As of <input id="day" type="date"></label>
+</div>
+<main id="content"></main>
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="form">
+    <h2 id="editTitle"></h2>
+    <div class="form" id="fields"></div>
+    <p id="error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" class="primary">Save change</button>
+    </div>
+  </form>
+</dialog>
+<script id="model">
+
+const views = {
+  Vision: ["vision", "value", "dimension", "aspiration", "ten", "five", "three", "scenario", "idealDay"],
+  Annual: ["priority", "objective", "result", "risk", "metric"],
+  Quarterly: ["quarter", "project", "month"],
+  Week: ["capacity", "week", "action", "protected", "review"],
+  Habits: ["habit", "habitLog"],
+  Finances: ["financialGoal", "money"],
+  Lifestyle: ["activity"],
+  Journal: ["decision", "reflection", "review"]
+};
+const labels = {
+  vision: "Vision", value: "Value", dimension: "Life dimension", aspiration: "Aspiration",
+  ten: "10 years", five: "5 years", three: "3 years", scenario: "Possible future",
+  idealDay: "Ideal day", priority: "Strategic priority", objective: "Annual objective",
+  result: "Key result", quarter: "Quarterly outcome", project: "Project", month: "Monthly priority",
+  week: "Weekly outcome", action: "Daily action", protected: "Protected time",
+  capacity: "Capacity", habit: "Habit", habitLog: "Habit entry", financialGoal: "Financial goal",
+  money: "Financial entry", activity: "Lifestyle entry", risk: "Risk", metric: "Measurement",
+  decision: "Decision", reflection: "Reflection", review: "Review"
+};
+const chain = ["vision", "aspiration", "ten", "five", "three", "priority", "objective",
+  "result", "quarter", "project", "month", "week", "action"];
+const parents = Object.fromEntries(chain.slice(1).map((type, i) => [type, [chain[i]]]));
+const measured = ["ten", "five", "three", "objective", "result", "quarter", "financialGoal"];
+parents.habitLog = ["habit"];
+parents.metric = measured;
+const statuses = {
+  "Not started": "⚪", "On track": "🟢", "Needs attention": "🟡",
+  "At risk": "🔴", "Completed": "✅"
+};
+const states = ["draft", "assumption", "confirmed", "archived"];
+const fields = {
+  vision: "success lifestyle work finances health relationships boundaries tradeoffs",
+  value: "purpose", dimension: "rating desired", aspiration: "purpose image risks",
+  ten: "date baseline target unit evidence", five: "date baseline target unit evidence",
+  three: "date baseline target unit evidence", scenario: "impact effort tradeoffs assumptions",
+  idealDay: "start end", priority: "rank impact effort stop",
+  objective: "purpose date baseline target unit leading lagging risks next",
+  result: "date baseline target unit evidence", risk: "date response",
+  metric: "date amount", quarter: "date baseline target unit evidence hours risks stop nextReview",
+  project: "date hours evidence", month: "date hours evidence", week: "date hours evidence",
+  action: "date start end rank energy", protected: "date start end",
+  capacity: "date mode minutes energy boundaries",
+  habit: "days", habitLog: "date entry", financialGoal: "category date baseline target unit",
+  money: "category date amount unit", activity: "category date amount unit",
+  decision: "date assumptions alternatives expected actual lessons",
+  reflection: "date lessons", review: "date cadence evidence enjoyment obstacles next nextReview"
+};
+const choices = {
+  mode: ["Recovery", "Normal", "Growth"], energy: ["Low", "Moderate", "High"],
+  rank: ["High", "Medium", "Low"], impact: ["High", "Medium", "Low"], effort: ["High", "Medium", "Low"],
+  entry: ["Done", "Rest", "Missed"], cadence: ["Weekly", "Monthly", "Quarterly", "Annual"],
+  money: ["Income", "Expense", "Savings", "Obligation", "Reserve", "Independence"],
+  financialGoal: ["Savings", "Reserve", "Independence", "Other"],
+  activity: ["Exercise", "Sleep", "Energy", "Well-being", "Family", "Social", "Experience", "Other"]
+};
+const numeric = ["rating", "desired", "minutes", "hours", "days", "baseline", "target", "amount"];
+const dates = ["date", "nextReview"];
+const times = ["start", "end"];
+const fieldsFor = type => fields[type].split(" ");
+const optionsFor = (type, key) => choices[key === "category" ? type : key];
+const active = item => item.state === "confirmed";
+const live = item => item.state !== "archived";
+const uid = () => crypto.randomUUID?.() ||
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+const empty = () => ({ version: 1, id: uid(), history: [] });
+const validId = id => typeof id === "string" && /^[\w-]{1,80}$/.test(id);
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function validDate(value) {
+  return /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value))
+    && new Date(value).toISOString().slice(0, 10) === value;
+}
+function validateItem(item) {
+  check(item && typeof item.type === "string" && Object.hasOwn(labels, item.type) && validId(item.id),
+    "Unknown record type or invalid ID.");
+  check(typeof item.title === "string" && item.title.trim(), "Enter a title.");
+  check(states.includes(item.state), "Choose a decision state.");
+  const allowed = ["id", "type", "state", "title", "notes", "source", "parent", "dimension",
+    "depends", "status", ...fieldsFor(item.type)];
+  for (const [key, value] of Object.entries(item)) {
+    check(allowed.includes(key), "Unknown field: " + key);
+    if (key === "depends") {
+      check(Array.isArray(value) && value.every(validId) && new Set(value).size === value.length, "Check dependencies.");
+    } else if (numeric.includes(key)) {
+      check(Number.isFinite(value), "Enter a number for " + key + ".");
+    } else {
+      check(typeof value === "string" && value.trim(), "Check " + key + ".");
+    }
+    const options = optionsFor(item.type, key);
+    if (options) check(options.includes(value), "Unknown " + key + ".");
+    if (dates.includes(key)) check(validDate(value), "Check the date.");
+    if (times.includes(key)) check(/^([01]\d|2[0-3]):[0-5]\d$/.test(value), "Check the time.");
+  }
+  if (item.type === "money" && "amount" in item) check(item.amount >= 0, "Enter a positive amount and choose its category.");
+  if (item.status) check(Object.hasOwn(statuses, item.status), "Unknown progress status.");
+  if (item.type === "vision" || item.type === "dimension") {
+    check(!item.parent && !item.dimension, "Vision and life dimensions are root records.");
+  }
+  if (item.image) check(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(item.image), "Use a local JPEG, PNG or WebP.");
+  for (const key of ["rating", "desired"]) {
+    if (key in item) check(item[key] >= 0 && item[key] <= 10, "Use a rating between 0 and 10.");
+  }
+  if ("days" in item) check(Number.isInteger(item.days) && item.days >= 1 && item.days <= 7, "Choose 1–7 days.");
+  if ("hours" in item) check(item.hours >= 0, "Hours must be positive or zero.");
+  if ("minutes" in item) check(item.minutes >= 0 && item.minutes <= 10080, "Check available minutes.");
+  if (item.start || item.end) check(item.start && item.end && item.start < item.end, "Choose a start and a later end on the same day.");
+  if (active(item)) {
+    const required = {
+      habit: ["days"], habitLog: ["date", "entry"], money: ["date", "category", "amount", "unit"],
+      metric: ["date", "amount"], activity: ["date", "category"], review: ["date", "cadence"],
+      capacity: ["date", "mode", "minutes"], protected: ["date", "start", "end"],
+      action: ["date"], idealDay: ["start", "end"], week: ["date"], quarter: ["date"],
+      financialGoal: ["unit", "target", "baseline", "category"]
+    };
+    for (const key of required[item.type] || []) check(key in item, "Add " + key + " before confirming.");
+    if (parents[item.type]) check(item.parent, "Choose a parent for " + labels[item.type] + ".");
+    if (item.type === "aspiration") check(item.dimension, "Choose a life dimension.");
+    if (item.type === "activity" && "amount" in item) check(item.unit, "Add a unit for this observation.");
+  }
+}
+function validateLinks(items) {
+  const keys = new Set();
+  const visited = new Set();
+  function visit(item, path) {
+    check(!path.has(item.id), "Circular link: " + item.title);
+    if (visited.has(item.id)) return;
+    path.add(item.id);
+    for (const id of [item.parent, item.dimension, ...(item.depends || [])].filter(Boolean)) {
+      const linked = items.get(id);
+      check(linked, "Missing linked record: " + id);
+      if (id === item.dimension) check(linked.type === "dimension", "Choose a life dimension.");
+      if (id === item.parent && parents[item.type]) check(parents[item.type].includes(linked.type), "Check parent type.");
+      if (active(item)) check(active(linked), "Confirm linked records first: " + linked.title);
+      visit(linked, path);
+    }
+    path.delete(item.id);
+    visited.add(item.id);
+  }
+  for (const item of items.values()) {
+    visit(item, new Set());
+    if (!live(item)) continue;
+    const name = item.title.trim().toLowerCase().replace(/\s+/g, " ");
+    let key = [item.type, item.parent, item.dimension, item.date, name];
+    if (["habitLog", "metric"].includes(item.type) && item.parent && item.date) {
+      key = [item.type, item.parent, item.date];
+    }
+    if (item.type === "capacity" && item.date) key = [item.type, monday(item.date)];
+    if (item.type === "money" && ["Reserve", "Independence"].includes(item.category)) {
+      key = [item.type, item.category, item.unit, item.date];
+    }
+    if (item.type === "dimension") key = [item.type, name];
+    const signature = JSON.stringify(key);
+    check(!keys.has(signature), "Already recorded. Edit the existing entry: " + item.title);
+    keys.add(signature);
+  }
+}
+function readRecord(record) {
+  check(record?.version === 1 && validId(record.id) && Array.isArray(record.history), "Expected a Personal OS v1 record.");
+  const items = new Map();
+  const revisions = new Set();
+  for (const revision of record.history) {
+    check(validId(revision?.id) && !revisions.has(revision.id) && typeof revision.at === "string"
+      && Number.isFinite(Date.parse(revision.at))
+      && Array.isArray(revision.changes) && revision.changes.length, "Invalid or duplicate revision.");
+    revisions.add(revision.id);
+    const changed = new Set();
+    for (const item of revision.changes) {
+      validateItem(item);
+      check(!changed.has(item.id) && (!items.has(item.id) || items.get(item.id).type === item.type), "Duplicate ID or changed type.");
+      changed.add(item.id);
+      items.set(item.id, item);
+    }
+    validateLinks(items);
+  }
+  return items;
+}
+function revise(record, changes) {
+  const next = { ...record, history: [...record.history, { id: uid(), at: new Date().toISOString(), changes }] };
+  readRecord(next);
+  return next;
+}
+function advance(current, incoming) {
+  readRecord(incoming);
+  if (!current.history.length) return incoming;
+  check(current.id === incoming.id, "Different plans. Export this plan and reopen the dashboard to load another.");
+  check(current.history.every((revision, i) => JSON.stringify(revision) === JSON.stringify(incoming.history[i])),
+    "Older or conflicting revision. Keep both exports and reconcile the changes before continuing.");
+  return incoming;
+}
+function isoDay(date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+}
+function shift(day, offset) {
+  const date = new Date(day + "T12:00:00Z");
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+function monday(day) {
+  return shift(day, -((new Date(day).getUTCDay() + 6) % 7));
+}
+function habitStats(logs, day) {
+  const done = new Set(logs.filter(log => log.entry === "Done" && log.date <= day).map(log => log.date));
+  let streak = 0;
+  let cursor = done.has(day) ? day : shift(day, -1);
+  while (done.has(cursor)) {
+    streak++;
+    cursor = shift(cursor, -1);
+  }
+  return { done, streak, week: [...done].filter(date => date >= monday(day)).length };
+}
+function progress(item, metrics) {
+  const latest = metrics.filter(m => active(m) && m.parent === item.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!latest || item.target == null || item.baseline == null || item.target === item.baseline) return null;
+  return { actual: latest.amount, percent: Math.round(100 * (latest.amount - item.baseline) / (item.target - item.baseline)) };
+}
+function minutes(time) {
+  const [hours, mins] = time.split(":").map(Number);
+  return hours * 60 + mins;
+}
+function schedule(blocks) {
+  let total = 0;
+  const conflicts = new Set();
+  const sorted = blocks.filter(b => b.start && b.end).sort((a, b) => a.start.localeCompare(b.start));
+  for (const [index, block] of sorted.entries()) {
+    if (block.type === "action") total += minutes(block.end) - minutes(block.start);
+    for (const prior of sorted.slice(0, index)) {
+      if (prior.end > block.start) {
+        conflicts.add(block.id);
+        conflicts.add(prior.id);
+      }
+    }
+  }
+  return { total, conflicts };
+}
+</script>
+<script id="initial" type="application/json">null</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const title = key => ({
+  ten: "10-year milestone", five: "5-year milestone", three: "3-year milestone",
+  rating: "Current (0–10)", desired: "Desired (0–10)", days: "Days per week",
+  date: "Date or deadline", nextReview: "Next review", rank: "Priority", notes: "Notes",
+  parent: "Parent", dimension: "Life dimension", depends: "Dependencies",
+  image: "Local image", state: "Decision state", amount: "Amount or measurement",
+  minutes: "Available minutes this week", hours: "Estimated hours", unit: "Unit or currency",
+  status: "Progress status", category: "Category", entry: "Habit entry"
+})[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, char => char.toUpperCase());
+const options = (values, selected, emptyLabel) =>
+  (emptyLabel ? '<option value="">' + esc(emptyLabel) + '</option>' : "") +
+  values.map(([value, name]) => '<option value="' + esc(value) + '"' +
+    (value === selected ? " selected" : "") + '>' + esc(name) + '</option>').join("");
+const group = (name, body, open = false) => body ?
+  '<details class="group"' + (open ? " open" : "") + '><summary>' + esc(name) + '</summary>' + body + '</details>' : "";
+const grid = html => '<div class="grid">' + html + '</div>';
+const table = (heads, rows) => '<div class="scroll"><table><thead><tr>' +
+  heads.map(h => '<th scope="col">' + esc(h) + '</th>').join("") + '</tr></thead><tbody>' +
+  rows.map(row => '<tr>' + row.map(cell => '<td>' + cell + '</td>').join("") + '</tr>').join("") +
+  '</tbody></table></div>';
+const button = (cmd, value, text, style = "") =>
+  '<button class="' + style + '" data-' + cmd + '="' + esc(value) + '">' + esc(text) + '</button>';
+const link = item => button("jump", item.id, item.title, "link");
+const dateOrder = (a, b) => (a.date || "").localeCompare(b.date || "");
+const list = (type, source = visible) => source.filter(item => item.type === type);
+const dimensionOf = item => item.dimension || (item.type === "dimension" ? item.id :
+  item.parent ? dimensionOf(items.get(item.parent)) : "");
+const within = (item, start, end) => item.date >= start && item.date <= end;
+const logged = type => list(type).filter(active);
+const asOf = () => $("day").value;
+const today = isoDay(new Date());
+$("day").value = today;
+let record = empty();
+let items = new Map();
+let visible = [];
+let view = "Vision";
+let editing;
+let dirty = false;
+function notice(message) {
+  $("notice").textContent = message;
+}
+function loadRecord(next, unsaved = false) {
+  items = readRecord(next);
+  record = next;
+  dirty = unsaved;
+  render();
+  notice(unsaved ? "Changes are in this tab. Export JSON to keep them." :
+    "This tab holds a copy. Export JSON after editing to keep changes.");
+}
+function change(item) {
+  loadRecord(revise(record, [item]), true);
+}
+function show(next) {
+  view = next;
+  render();
+  $("tabs").querySelector('[aria-current]').scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function jump(id) {
+  const item = items.get(id);
+  $("filter").value = "";
+  if (item.date) $("day").value = item.date;
+  show(Object.keys(views).find(name => views[name].includes(item.type)));
+  const card = $("item-" + id);
+  if (!card) {
+    edit(item);
+    return;
+  }
+  for (let node = card.parentElement; node; node = node.parentElement) {
+    if (node.tagName === "DETAILS") node.open = true;
+  }
+  card.focus();
+  card.scrollIntoView({ block: "center" });
+}
+function progressBar(item) {
+  const result = progress(item, logged("metric").filter(m => m.date <= asOf()));
+  if (!result) return "";
+  const label = result.actual + " / " + item.target + " " + (item.unit || "") + " · " + result.percent + "%";
+  return '<p>' + esc(label) + '<progress aria-label="' + esc(label) + '" max="100" value="' +
+    Math.max(0, Math.min(100, result.percent)) + '"></progress></p>';
+}
+function card(item, extra = "") {
+  const parent = items.get(item.parent);
+  const dependency = (item.depends || []).map(id => items.get(id));
+  const blockers = dependency.filter(dep => dep.status !== "Completed");
+  const fields = fieldsFor(item.type).concat("notes", "source")
+    .filter(key => key in item && !["date", "image", "success"].includes(key));
+  const detail = fields.map(key => '<dt>' + esc(title(key)) + '</dt><dd>' + esc(item[key]) + '</dd>').join("");
+  const badge = item.status ? statuses[item.status] + " " + item.status : "";
+  const checkoff = item.type === "action" && active(item) ?
+    '<label><input type="checkbox" data-done="' + item.id + '"' +
+    (item.status === "Completed" ? " checked" : "") + '> Done</label>' : "";
+  return '<article class="card" tabindex="-1" id="item-' + item.id + '">' +
+    (item.image ? '<img alt="' + esc(item.title) + '" src="' + item.image + '">' : "") +
+    '<small>' + esc(title(item.type)) + (item.date ? " · " + item.date : "") + '</small>' +
+    '<h3>' + esc(item.title) + '</h3><div class="row">' +
+    (item.state !== "confirmed" ? '<span class="pill">' + item.state + '</span>' : "") +
+    (badge ? '<span>' + badge + '</span>' : "") + checkoff + '</div>' +
+    (parent ? '<small>Under ' + link(parent) + '</small>' : "") +
+    (blockers.length ? '<p class="warning">Waiting on ' + blockers.map(link).join(", ") + '</p>' : "") +
+    (item.type === "vision" && item.success ? '<p>' + esc(item.success) + '</p>' : "") +
+    progressBar(item) + extra +
+    '<details><summary>Details</summary><dl>' + detail +
+    (dependency.length ? '<dt>Dependencies</dt><dd>' + dependency.map(link).join(", ") + '</dd>' : "") +
+    '<dt>Record ID</dt><dd>' + item.id + '</dd></dl>' +
+    (measured.includes(item.type) && active(item) ? button("measure", item.id, "Log progress") : "") +
+    '</details><div class="actions">' + button("edit", item.id, "Edit") +
+    (chain.includes(item.type) ? button("path", item.id, "Connections", "link") : "") + '</div></article>';
+}
+const cards = rows => grid(rows.map(item => card(item)).join(""));
+function path(id) {
+  const item = items.get(id);
+  const nodes = [item];
+  while (nodes[0].parent) nodes.unshift(items.get(nodes[0].parent));
+  const children = [...items.values()].filter(child => live(child) && child.parent === item.id);
+  const dependents = [...items.values()].filter(child => live(child) && child.depends?.includes(id));
+  $("editTitle").textContent = "Connections";
+  $("fields").innerHTML = '<div class="wide">' + nodes.map(node =>
+    '<div>' + esc(title(node.type)) + ' · ' + link(node) + '</div>').join(" ↓ ") +
+    (children.length ? '<h3>Next level</h3>' + children.map(link).join(" · ") : "") +
+    (dependents.length ? '<h3>Depends on this</h3>' + dependents.map(link).join(" · ") : "") + '</div>';
+  $("form").querySelector('[type=submit]').hidden = true;
+  $("error").textContent = "";
+  $("editor").showModal();
+}
+function comparison(rows) {
+  if (!rows.length) return "";
+  return table(["Option", "Impact", "Effort", "Trade-off", "Assumptions"], rows.map(item =>
+    [link(item), esc(item.impact), esc(item.effort), esc(item.tradeoffs), esc(item.assumptions)]));
+}
+function vision() {
+  const dimensions = list("dimension");
+  const aspirations = list("aspiration");
+  const timeline = ["ten", "five", "three"].flatMap(type => list(type)).sort(dateOrder);
+  const day = list("idealDay").sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+  const scenes = list("scenario");
+  const unplaced = aspirations.filter(item => !dimensions.some(dim => item.dimension === dim.id));
+  const idealDay = day.map(item => {
+    const start = item.start ? minutes(item.start) : 0;
+    const length = item.end ? minutes(item.end) - start : 0;
+    return '<div class="scene"><div>' + esc(item.start) + ' – ' + esc(item.end) + ' · ' +
+      button("edit", item.id, item.title, "link") + '<br>' + esc(item.notes) + '</div>' +
+      '<div class="track" aria-hidden="true"><span style="margin-left:' + start / 14.4 +
+      '%;width:' + length / 14.4 + '%"></span></div></div>';
+  }).join("");
+  return cards(list("vision")) +
+    (dimensions.length ? '<h2>Life dimensions</h2>' + grid(dimensions.map(dim =>
+      card(dim, aspirations.filter(item => item.dimension === dim.id).map(item =>
+        '<details' + (item.image ? " open" : "") + '><summary>' + esc(item.title) + '</summary>' + card(item) + '</details>').join(""))).join("")) : "") +
+    (unplaced.length ? cards(unplaced) : "") +
+    group("Life balance", dimensions.length ? '<canvas id="wheel" width="450" height="340" aria-label="Life balance"></canvas>' +
+      table(["Dimension", "Current", "Desired"], dimensions.map(dim =>
+        [link(dim), dim.rating ?? "—", dim.desired ?? "—"])) : "") +
+    group("Roadmap", timeline.length ? '<div class="row">' + button("horizon", "all", "All") +
+      ["three", "five", "ten"].map(type => button("horizon", type, labels[type])).join("") +
+      '</div><div class="timeline" id="road">' + cards(timeline) + '</div>' : "", true) +
+    group("My ideal day", idealDay, true) +
+    group("Possible futures", scenes.length ? comparison(scenes) + cards(scenes) : "", true) +
+    group("Values", list("value").length ? cards(list("value")) : "");
+}
+function annual() {
+  const priorities = list("priority");
+  const results = list("result");
+  const objectives = list("objective");
+  const dimensions = list("dimension");
+  const overview = dimensions.map(dim => {
+    const goals = objectives.filter(item => dimensionOf(item) === dim.id && active(item));
+    return [link(dim), goals.length, goals.filter(item => item.status === "Completed").length,
+      goals.filter(item => ["Needs attention", "At risk"].includes(item.status)).length];
+  });
+  const matrix = priorities.filter(item => item.impact && item.effort);
+  return group("Progress by dimension", overview.length ? table(["Dimension", "Objectives", "Completed", "Attention"], overview) : "") +
+    group("Impact and effort", matrix.length ? table(["Impact", "Low effort", "Medium effort", "High effort"],
+      choices.impact.map(impact => [impact, ...choices.effort.map(effort => matrix.filter(item =>
+        item.impact === impact && item.effort === effort).map(link).join("<br>"))])) : "") +
+    cards(priorities) + (objectives.length ? '<h2>Objectives</h2>' + cards(objectives) : "") +
+    group("Key results", results.length ? cards(results) : "", true) +
+    group("Risks and blockers", list("risk").length ? cards(list("risk")) : "", true) +
+    group("Measurements", list("metric").length ? cards(list("metric").sort(dateOrder)) : "");
+}
+function quarter() {
+  const plan = visible.filter(item => views.Quarterly.includes(item.type)).sort(dateOrder);
+  const deadlines = plan.filter(item => active(item) && item.date && item.status !== "Completed");
+  return group("Deadlines", deadlines.map(item => '<p>' + item.date + ' · ' + link(item) +
+    (item.date < asOf() ? ' <span class="warning">Overdue</span>' : "") + '</p>').join(""), true) +
+    cards(plan);
+}
+function week() {
+  const start = monday(asOf());
+  const end = shift(start, 6);
+  const inWeek = item => within(item, start, end) || !item.date;
+  const blocks = [...items.values()].filter(item => active(item) && inWeek(item) &&
+    ["protected", "action"].includes(item.type));
+  const capacity = [...items.values()].find(item => active(item) && item.type === "capacity" && inWeek(item));
+  const days = Array.from({ length: 7 }, (_, i) => shift(start, i));
+  const outcomes = list("week").filter(inWeek);
+  const rank = item => choices.rank.indexOf(item.rank || "Low");
+  const tasks = list("action").filter(inWeek).sort((a, b) => rank(a) - rank(b) || dateOrder(a, b));
+  const conflicts = new Set();
+  let total = 0;
+  const calendar = days.map(date => {
+    const daily = blocks.filter(item => item.date === date);
+    const result = schedule(daily);
+    total += result.total;
+    for (const id of result.conflicts) conflicts.add(id);
+    return '<div class="day"><strong>' + new Date(date + "T12:00").toLocaleDateString(undefined,
+      { weekday: "short", day: "numeric" }) + '</strong> ' + button("slot", date, "+") +
+      daily.filter(item => item.start).sort((a, b) => a.start.localeCompare(b.start)).map(item =>
+        button("edit", item.id, item.start + "–" + item.end + "\n" + item.title +
+          (result.conflicts.has(item.id) ? "\nOverlap" : ""), item.type === "protected" ? "block fixed" : "block")).join("") + '</div>';
+  }).join("");
+  const capacityText = capacity ? capacity.mode + " · " + total + " of " + capacity.minutes + " usable minutes scheduled" :
+    total + " minutes scheduled · Set weekly capacity";
+  const overload = capacity && total > capacity.minutes ?
+    '<p class="warning">Over capacity by ' + (total - capacity.minutes) + ' minutes</p>' : "";
+  const reviews = list("review").filter(item => item.cadence === "Weekly" && inWeek(item));
+  const drafts = list("capacity").filter(item => !active(item) && inWeek(item));
+  return '<div class="panel"><div class="row"><strong>' + esc(capacityText) + '</strong>' +
+    (capacity ? button("edit", capacity.id, "Edit capacity") : button("create", "capacity", "Set capacity")) +
+    '</div>' + (capacity?.energy ? '<p>Energy · ' + capacity.energy + '</p>' : "") +
+    overload + (conflicts.size ? '<p class="warning">Check overlapping blocks</p>' : "") +
+    (outcomes.filter(active).length > 3 ? '<p class="warning">More than three outcomes. Choose what can wait.</p>' : "") +
+    (blocks.some(item => !item.start) ? '<p>Unscheduled actions still need time.</p>' : "") +
+    '<p class="muted">Calendar and capacity include all dimensions.</p><div class="scroll"><div class="calendar">' +
+    calendar + '</div></div></div>' + cards(drafts) + cards(outcomes) + (tasks.length ? '<h2>Actions</h2>' + cards(tasks) : "") +
+    group("Protected time", list("protected").some(inWeek) ? cards(list("protected").filter(inWeek)) : "") +
+    group("Weekly review", cards(reviews) + button("create", "review", "Review this week"), true);
+}
+function habits() {
+  const day = asOf();
+  const heatStart = shift(monday(day), -21);
+  const logs = logged("habitLog");
+  return grid(list("habit").map(habit => {
+    const entries = logs.filter(item => item.parent === habit.id);
+    const stats = habitStats(entries, day);
+    const heat = Array.from({ length: 28 }, (_, i) => {
+      const date = shift(heatStart, i);
+      const entry = entries.find(item => item.date === date)?.entry;
+      return '<button data-log="' + habit.id + '" data-date="' + date + '" aria-label="' + date + ' ' +
+        (entry || "Unlogged") + '" class="' + (entry || "") + '">' + Number(date.slice(-2)) + '</button>';
+    }).join("");
+    const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(Number(day.slice(0, 4)),
+      Number(day.slice(5, 7)) - 6 + i, 1)).toISOString().slice(0, 7));
+    const counts = months.map(month => [month, [...stats.done].filter(date => date.startsWith(month)).length]);
+    return card(habit, '<p>' + stats.week + ' / ' + (habit.days ?? "—") + ' days this week · ' +
+      stats.streak + ' day streak</p><div class="heat">' + heat + '</div><small>Choose a day to log it. Green means done.</small>' +
+      '<details><summary>Monthly trend</summary>' + table(["Month", "Days"], counts) + '</details>');
+  }).join("")) + group("Entries", list("habitLog").length ? cards(list("habitLog").sort(dateOrder)) : "");
+}
+function finances() {
+  const entries = logged("money").filter(item => item.date <= asOf()).sort(dateOrder);
+  const units = [...new Set(entries.map(item => item.unit))];
+  const summaries = units.map(unit => {
+    const same = entries.filter(item => item.unit === unit);
+    const rows = choices.money.flatMap(category => {
+      const values = same.filter(item => item.category === category);
+      const month = values.filter(item => item.date.slice(0, 7) === asOf().slice(0, 7));
+      const balance = ["Reserve", "Independence"].includes(category);
+      if (!values.length || (!balance && !month.length)) return [];
+      const value = balance ? values.at(-1).amount : month.reduce((sum, item) => sum + item.amount, 0);
+      return [[category, esc(value.toLocaleString(undefined, { maximumFractionDigits: 4 })),
+        balance ? values.at(-1).date : asOf().slice(0, 7)]];
+    });
+    return '<h3>' + esc(unit) + '</h3>' + table(["Category", "Amount", "Period or balance date"], rows);
+  });
+  return cards(list("financialGoal")) + summaries.join("") +
+    group("Entries", list("money").length ? cards(list("money").sort(dateOrder)) : "", true);
+}
+function lifestyle() {
+  const events = logged("activity").filter(item => item.date <= asOf()).sort(dateOrder);
+  const summary = choices.activity.flatMap(category => {
+    const rows = events.filter(item => item.category === category);
+    if (!rows.length) return [];
+    const units = [...new Set(rows.filter(item => "amount" in item).map(item => item.unit))];
+    const series = units.map(unit => {
+      const values = rows.filter(item => item.unit === unit);
+      const minimum = Math.min(...values.map(item => item.amount));
+      const range = Math.max(...values.map(item => item.amount)) - minimum;
+      const bars = values.slice(-30).map(item => '<span title="' + item.date + ' · ' + item.amount +
+        '" style="height:' + (range ? 10 + 90 * (item.amount - minimum) / range : 50) +
+        '%;flex:1;background:var(--accent)"></span>').join("");
+      return '<p>' + esc(unit) + ' · ' + values.at(-1).amount + ' latest</p>' +
+        '<div style="display:flex;align-items:end;gap:3px;height:60px">' + bars + '</div>';
+    }).join("");
+    const weekDays = new Set(rows.filter(item => item.date >= monday(asOf())).map(item => item.date));
+    return ['<article class="card"><h3>' + category + '</h3>' + weekDays.size +
+      ' days logged this week' + series + '</article>'];
+  });
+  return grid(summary.join("")) + group("Entries", list("activity").length ? cards(list("activity").sort(dateOrder)) : "", true);
+}
+function journal() {
+  const reviews = list("review").sort(dateOrder);
+  const next = new Map();
+  for (const item of reviews.filter(active)) next.set(item.cadence, item);
+  const due = [...next.values()].filter(item => item.nextReview);
+  return group("Next reviews", due.map(item => '<p>' + item.cadence + ' · ' + item.nextReview +
+    (item.nextReview <= asOf() ? " · Due" : "") + ' · ' + link(item) + '</p>').join(""), true) +
+    cards(visible.filter(item => views.Journal.includes(item.type)).sort((a, b) => dateOrder(b, a)));
+}
+function wheel() {
+  const canvas = $("wheel");
+  if (!canvas) return;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const dims = list("dimension");
+  const point = (index, radius) => {
+    const angle = 2 * Math.PI * index / dims.length - Math.PI / 2;
+    return [225 + Math.cos(angle) * radius, 170 + Math.sin(angle) * radius];
+  };
+  context.font = "13px system-ui";
+  context.textAlign = "center";
+  context.fillStyle = "#203d35";
+  for (const radius of [25, 50, 75, 100, 125]) {
+    context.beginPath();
+    context.arc(225, 170, radius, 0, 2 * Math.PI);
+    context.strokeStyle = "#b9c9bf";
+    context.stroke();
+  }
+  dims.forEach((dim, i) => {
+    context.beginPath();
+    context.moveTo(225, 170);
+    context.lineTo(...point(i, 125));
+    context.stroke();
+    context.fillText(dim.title.slice(0, 16), ...point(i, 148), 95);
+  });
+  for (const [key, color] of [["desired", "#ac502b"], ["rating", "#245c4e"]]) {
+    context.strokeStyle = color;
+    context.fillStyle = color;
+    if (dims.length >= 3 && dims.every(dim => key in dim)) {
+      context.beginPath();
+      dims.forEach((dim, i) => context.lineTo(...point(i, dim[key] * 12.5)));
+      context.closePath();
+      context.stroke();
+    }
+    dims.forEach((dim, i) => {
+      if (!(key in dim)) return;
+      context.beginPath();
+      context.arc(...point(i, dim[key] * 12.5), 4, 0, 2 * Math.PI);
+      context.fill();
+    });
+    context.fillText(key === "rating" ? "Current" : "Desired", key === "rating" ? 75 : 375, 330);
+  }
+}
+function render() {
+  const all = [...items.values()].filter(live);
+  const filter = $("filter").value;
+  $("filter").innerHTML = options(list("dimension", all).map(item => [item.id, item.title]), filter, "All dimensions");
+  visible = all.filter(item => !$("filter").value || dimensionOf(item) === $("filter").value);
+  $("heading").textContent = view;
+  $("tabs").innerHTML = Object.keys(views).map(name => button("view", name, name)).join("");
+  $("tabs").querySelector('[data-view="' + view + '"]').setAttribute("aria-current", "page");
+  const content = { Vision: vision, Annual: annual, Quarterly: quarter, Week: week,
+    Habits: habits, Finances: finances, Lifestyle: lifestyle, Journal: journal }[view]();
+  $("content").innerHTML = content || '<div class="panel">Add a ' + labels[views[view][0]].toLowerCase() +
+    ' or import your Personal OS record.</div>';
+  wheel();
+}
+function field(item, key) {
+  const value = item[key] ?? "";
+  const type = item.type;
+  const label = title(key);
+  let input;
+  const choices = optionsFor(type, key);
+  if (key === "parent" || key === "dimension") {
+    const types = key === "dimension" ? ["dimension"] : parents[type];
+    const records = [...items.values()].filter(row => live(row) && row.id !== item.id &&
+      (!types || types.includes(row.type)));
+    const values = records.map(row => [row.id, labels[row.type] + " · " + row.title]);
+    input = '<select name="' + key + '">' + options(values, value, "None") + '</select>';
+  } else if (key === "depends") {
+    const values = [...items.values()].filter(row => live(row) && row.id !== item.id)
+      .map(row => [row.id, labels[row.type] + " · " + row.title]);
+    input = '<select multiple name="depends" size="4">' +
+      values.map(([id, name]) => '<option value="' + id + '"' +
+        (value.includes(id) ? " selected" : "") + '>' + esc(name) + '</option>').join("") + '</select>';
+  } else if (key === "image") {
+    input = '<input name="image" type="file" accept="image/jpeg,image/png,image/webp">' +
+      (value ? '<span><input type="checkbox" name="removeImage"> Remove existing image</span>' : "");
+  } else if (choices || key === "state" || key === "status") {
+    const values = key === "state" ? states : key === "status" ? Object.keys(statuses) : choices;
+    input = '<select name="' + key + '">' + options(values.map(v => [v, v]), value, key === "state" ? "" : "Unset") + '</select>';
+  } else if (numeric.includes(key) || dates.includes(key) || times.includes(key) || ["title", "unit", "source"].includes(key)) {
+    const kind = numeric.includes(key) ? "number" : dates.includes(key) ? "date" : times.includes(key) ? "time" : "text";
+    input = '<input name="' + key + '" type="' + kind + '" value="' + esc(value) + '"' +
+      (kind === "number" ? ' step="any"' : "") + (key === "title" ? " required" : "") + '>';
+  } else {
+    input = '<textarea name="' + key + '">' + esc(value) + '</textarea>';
+  }
+  return '<label' + (["notes", "depends", "title", "image"].includes(key) ? ' class="wide"' : "") +
+    '>' + label + input + '</label>';
+}
+function drawForm(item, fresh) {
+  const type = item.type;
+  const types = views[view].map(key => [key, labels[key]]);
+  const selector = fresh && views[view].includes(type) ?
+    '<label>Record type<select id="kind">' + options(types, type) + '</select></label>' : "";
+  const keys = ["title", "state"];
+  if (chain.includes(type) || type === "risk" || type === "financialGoal") keys.push("status");
+  if (type !== "vision" && type !== "dimension") keys.push("parent", "dimension");
+  keys.push(...fieldsFor(type), "notes", "source");
+  if (chain.includes(type) || type === "risk") keys.push("depends");
+  $("editTitle").textContent = (fresh ? "Add " : "Edit ") + labels[type].toLowerCase();
+  $("fields").innerHTML = selector + keys.map(key => field(item, key)).join("");
+  $("error").textContent = "";
+  $("form").querySelector('[type=submit]').hidden = false;
+  editing = item;
+  if (selector) $("kind").onchange = () => drawForm(newItem($("kind").value), true);
+}
+function newItem(type, overrides = {}) {
+  const item = { id: uid(), type, state: "draft" };
+  if (fieldsFor(type).includes("date")) item.date = asOf();
+  if (type === "capacity") item.mode = "Normal";
+  if (["habitLog", "metric", "money", "activity"].includes(type)) item.state = "confirmed";
+  if (type === "review" && view === "Week") item.cadence = "Weekly";
+  if (chain.includes(type)) item.status = "Not started";
+  if ($("filter").value && !["dimension", "vision"].includes(type)) item.dimension = $("filter").value;
+  return { ...item, ...overrides };
+}
+function edit(item) {
+  drawForm(item, !items.has(item.id));
+  $("editor").showModal();
+}
+async function submit(event) {
+  event.preventDefault();
+  const data = new FormData($("form"));
+  const next = { id: editing.id, type: editing.type };
+  const submitButton = $("form").querySelector('[type=submit]');
+  submitButton.disabled = true;
+  try {
+    for (const [key, value] of data) {
+      if (key === "image" || key === "removeImage" || !value.trim()) continue;
+      if (key === "depends") next.depends = data.getAll(key);
+      else next[key] = numeric.includes(key) ? Number(value) : value.trim();
+    }
+    const image = data.get("image");
+    if (image?.size) {
+      check(image.size <= 3000000, "Choose an image under 3 MB.");
+      next.image = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Cannot read image."));
+        reader.readAsDataURL(image);
+      });
+    } else if (editing.image && !data.has("removeImage")) next.image = editing.image;
+    if (active(next) || active(editing)) {
+      const action = next.state === "confirmed" ? "Confirm" : "Change the state of";
+      if (!confirm(action + " “" + next.title + "”? This updates the current plan.")) return;
+    }
+    const updated = revise(record, [next]);
+    $("editor").close();
+    if (next.date && view === "Week" && monday(next.date) !== monday(asOf())) $("day").value = next.date;
+    $("filter").value = "";
+    loadRecord(updated, true);
+  } catch (error) {
+    $("error").textContent = error.message;
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+function handleClick(event) {
+  const target = event.target.closest("button");
+  if (!target) return;
+  const data = target.dataset;
+  if (data.view) show(data.view);
+  if (data.jump) {
+    $("editor").close();
+    jump(data.jump);
+  }
+  if (data.edit) edit(items.get(data.edit));
+  if (data.path) path(data.path);
+  if (data.create) edit(newItem(data.create));
+  if (data.slot) edit(newItem("action", { date: data.slot }));
+  if (data.horizon) {
+    const timeline = visible.filter(item => ["three", "five", "ten"].includes(item.type) &&
+      (data.horizon === "all" || data.horizon === item.type));
+    $("road").innerHTML = cards(timeline.sort(dateOrder));
+  }
+  if (data.measure) {
+    const goal = items.get(data.measure);
+    const draft = newItem("metric", { parent: goal.id, title: goal.title + " · " + asOf() });
+    edit(list("metric").find(item => item.date === asOf() && item.parent === goal.id) || draft);
+  }
+  if (data.log) {
+    const habit = items.get(data.log);
+    const draft = newItem("habitLog", { parent: habit.id, title: habit.title + " · " + data.date,
+      date: data.date, entry: "Done" });
+    edit(list("habitLog").find(item => item.date === data.date && item.parent === habit.id) || draft);
+  }
+}
+$("form").onsubmit = submit;
+$("add").onclick = () => edit(newItem(views[view][0]));
+$("cancel").onclick = () => $("editor").close();
+$("filter").onchange = render;
+$("day").onchange = () => {
+  if (!validDate(asOf())) $("day").value = today;
+  render();
+};
+$("tabs").onclick = $("content").onclick = $("fields").onclick = handleClick;
+$("content").onchange = event => {
+  const item = items.get(event.target.dataset.done);
+  if (item) change({ ...item, status: event.target.checked ? "Completed" : "On track" });
+};
+$("load").onclick = () => $("upload").click();
+$("upload").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const next = JSON.parse(await file.text());
+    loadRecord(advance(record, next));
+  } catch (error) {
+    notice("Import stopped. " + error.message);
+  } finally {
+    event.target.value = "";
+  }
+};
+$("save").onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: "application/json" }));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = "personal-os-" + today + "-r" + record.history.length + ".json";
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  dirty = false;
+  notice("Export requested. Check your downloads and keep the latest file private.");
+};
+window.addEventListener("beforeunload", event => {
+  if (dirty) event.preventDefault();
+});
+try {
+  loadRecord(JSON.parse($("initial").textContent) || record);
+} catch (error) {
+  loadRecord(empty());
+  notice("Could not load the initial record. " + error.message);
+}
+</script>
+</body>
+</html>

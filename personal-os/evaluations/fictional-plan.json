@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "id": "fictional",
+  "history": [
+    {
+      "id": "initial",
+      "at": "2027-01-03T11:00:00Z",
+      "changes": [
+        {
+          "type": "vision",
+          "id": "v",
+          "title": "A life with room for teaching and family",
+          "state": "confirmed",
+          "success": "A reliable income and evenings together",
+          "boundaries": "No client calls at dinner."
+        },
+        {
+          "type": "dimension",
+          "id": "work",
+          "title": "Work",
+          "state": "confirmed",
+          "rating": 4,
+          "desired": 8
+        },
+        {
+          "type": "dimension",
+          "id": "family",
+          "title": "Family",
+          "state": "confirmed",
+          "rating": 6,
+          "desired": 9
+        },
+        {
+          "type": "dimension",
+          "id": "health",
+          "title": "Health",
+          "state": "confirmed",
+          "rating": 5,
+          "desired": 7
+        },
+        {
+          "type": "value",
+          "id": "value",
+          "title": "Time together",
+          "state": "confirmed"
+        },
+        {
+          "type": "aspiration",
+          "id": "a",
+          "title": "Teach in a small studio",
+          "state": "confirmed",
+          "parent": "v",
+          "dimension": "work",
+          "purpose": "Lead a class close to home."
+        },
+        {
+          "type": "ten",
+          "id": "t",
+          "title": "A sustainable teaching practice",
+          "state": "confirmed",
+          "parent": "a",
+          "date": "2037-01-03",
+          "target": 3,
+          "unit": "days a week"
+        },
+        {
+          "type": "five",
+          "id": "f",
+          "title": "Regular classes",
+          "state": "confirmed",
+          "parent": "t",
+          "date": "2032-01-03",
+          "target": 2,
+          "unit": "days a week"
+        },
+        {
+          "type": "three",
+          "id": "th",
+          "title": "A recurring workshop",
+          "state": "confirmed",
+          "parent": "f",
+          "date": "2030-01-03",
+          "target": 1,
+          "unit": "class a month"
+        },
+        {
+          "type": "priority",
+          "id": "p",
+          "title": "Test demand",
+          "state": "confirmed",
+          "parent": "th",
+          "effort": "Low",
+          "impact": "High"
+        },
+        {
+          "type": "objective",
+          "id": "o",
+          "title": "Find paying students",
+          "state": "confirmed",
+          "parent": "p",
+          "date": "2027-12-31",
+          "baseline": 0,
+          "target": 10,
+          "unit": "students",
+          "status": "On track"
+        },
+        {
+          "type": "result",
+          "id": "r",
+          "title": "Paid registrations",
+          "state": "confirmed",
+          "parent": "o",
+          "date": "2027-09-30",
+          "baseline": 0,
+          "target": 10,
+          "unit": "students"
+        },
+        {
+          "type": "quarter",
+          "id": "q",
+          "title": "Run a pilot",
+          "state": "confirmed",
+          "parent": "r",
+          "date": "2027-03-31",
+          "baseline": 0,
+          "target": 5,
+          "unit": "students"
+        },
+        {
+          "type": "project",
+          "id": "proj",
+          "title": "First class",
+          "state": "confirmed",
+          "parent": "q",
+          "date": "2027-02-01",
+          "hours": 6
+        },
+        {
+          "type": "month",
+          "id": "m",
+          "title": "Invite students",
+          "state": "confirmed",
+          "parent": "proj",
+          "date": "2027-01-31"
+        },
+        {
+          "type": "week",
+          "id": "w",
+          "title": "Get feedback on the invitation",
+          "state": "confirmed",
+          "parent": "m",
+          "date": "2027-01-08"
+        },
+        {
+          "type": "action",
+          "id": "task",
+          "title": "Call two former students",
+          "state": "confirmed",
+          "parent": "w",
+          "date": "2027-01-06",
+          "start": "17:30",
+          "end": "18:30",
+          "status": "Not started",
+          "rank": "High"
+        },
+        {
+          "type": "protected",
+          "id": "dinner",
+          "title": "Family dinner",
+          "state": "confirmed",
+          "date": "2027-01-06",
+          "start": "18:00",
+          "end": "19:00",
+          "dimension": "family"
+        },
+        {
+          "type": "capacity",
+          "id": "cap",
+          "title": "A quieter week",
+          "state": "confirmed",
+          "date": "2027-01-04",
+          "minutes": 45,
+          "mode": "Recovery"
+        },
+        {
+          "type": "metric",
+          "id": "measurement",
+          "title": "First registrations",
+          "state": "confirmed",
+          "parent": "o",
+          "date": "2027-01-05",
+          "amount": 2
+        },
+        {
+          "type": "scenario",
+          "id": "s1",
+          "title": "Small studio",
+          "state": "confirmed",
+          "impact": "High",
+          "effort": "Low",
+          "tradeoffs": "Less space for large groups"
+        },
+        {
+          "type": "scenario",
+          "id": "s2",
+          "title": "Full-time school",
+          "state": "confirmed",
+          "impact": "Medium",
+          "effort": "High",
+          "tradeoffs": "Less control over hours"
+        },
+        {
+          "type": "idealDay",
+          "id": "morning",
+          "title": "Teach a class",
+          "state": "confirmed",
+          "start": "09:00",
+          "end": "12:00"
+        },
+        {
+          "type": "idealDay",
+          "id": "evening",
+          "title": "Cook together",
+          "state": "confirmed",
+          "start": "18:00",
+          "end": "19:00"
+        },
+        {
+          "type": "habit",
+          "id": "h",
+          "title": "Morning walk",
+          "state": "confirmed",
+          "days": 3,
+          "dimension": "health"
+        },
+        {
+          "type": "habitLog",
+          "id": "h1",
+          "title": "First walk",
+          "state": "confirmed",
+          "parent": "h",
+          "date": "2027-01-04",
+          "entry": "Done"
+        },
+        {
+          "type": "habitLog",
+          "id": "h2",
+          "title": "Second walk",
+          "state": "confirmed",
+          "parent": "h",
+          "date": "2027-01-05",
+          "entry": "Done"
+        },
+        {
+          "type": "money",
+          "id": "pay",
+          "title": "January pay",
+          "state": "confirmed",
+          "date": "2027-01-04",
+          "amount": 2000,
+          "unit": "EUR",
+          "category": "Income"
+        },
+        {
+          "type": "financialGoal",
+          "id": "reserve",
+          "title": "Emergency reserve",
+          "state": "confirmed",
+          "baseline": 100,
+          "target": 1000,
+          "unit": "EUR",
+          "category": "Reserve"
+        },
+        {
+          "type": "money",
+          "id": "cash",
+          "title": "Balance",
+          "state": "confirmed",
+          "parent": "reserve",
+          "date": "2027-01-05",
+          "amount": 200,
+          "unit": "EUR",
+          "category": "Reserve"
+        },
+        {
+          "type": "activity",
+          "id": "sleep",
+          "title": "Night's sleep",
+          "state": "confirmed",
+          "date": "2027-01-05",
+          "category": "Sleep",
+          "amount": 7,
+          "unit": "hours",
+          "dimension": "health"
+        },
+        {
+          "type": "decision",
+          "id": "decision",
+          "title": "Try a pilot first",
+          "state": "confirmed",
+          "parent": "o",
+          "date": "2027-01-03",
+          "expected": "Five registrations",
+          "alternatives": "Rent a studio now"
+        },
+        {
+          "type": "review",
+          "id": "review",
+          "title": "Check time and energy",
+          "state": "confirmed",
+          "cadence": "Weekly",
+          "date": "2027-01-03",
+          "nextReview": "2027-01-10",
+          "enjoyment": "Cooking together"
+        }
+      ]
+    }
+  ]
+}

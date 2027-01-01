@@ -1,0 +1,7 @@
+interface:
+  display_name: "Personal Operating System"
+  short_description: "Connect your life vision to everyday choices"
+  default_prompt: "Use $personal-os to help me discover what I want my life to look like and build a sustainable plan."
+
+policy:
+  allow_implicit_invocation: true
